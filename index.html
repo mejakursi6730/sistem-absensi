@@ -1210,7 +1210,7 @@
           </div>
 
           <div class="recent-head">
-            <h4>Scan Terbaru</h4>
+            <h4>Absen Terbaru</h4>
             <button onclick="document.getElementById('tablePanel').scrollIntoView({behavior:'smooth'})">Lihat Semua</button>
           </div>
 
@@ -1469,6 +1469,24 @@
     setInterval(updateClock, 1000);
     updateClock();
 
+    // Format ringkas hari, tanggal, bulan, tahun, jam tanpa GMT+0700
+    function formatTanggalRingkas(tglStr, jamStr) {
+      if (!tglStr) return jamStr || 'Hari ini';
+      const parsed = new Date(tglStr);
+      if (!isNaN(parsed.getTime())) {
+        const tanggalFormatted = parsed.toLocaleDateString('id-ID', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+        return jamStr ? `${tanggalFormatted} • ${jamStr}` : tanggalFormatted;
+      }
+      // Fallback jika format string tidak dikenali oleh Date
+      const cleanTgl = String(tglStr).replace(/\s*GMT[+-]\d{4}.*/i, '').trim();
+      return jamStr && !cleanTgl.includes(jamStr) ? `${cleanTgl} • ${jamStr}` : cleanTgl;
+    }
+
     function showFeedback(msg, type = 'info') {
       feedbackBox.textContent = msg;
       feedbackBox.className = `feedback show ${type}`;
@@ -1701,19 +1719,20 @@
 
       const recents = records.slice(-3).reverse();
       if (recents.length === 0) {
-        recentList.innerHTML = '<div style="font-size:0.78rem;color:var(--muted);text-align:center;padding:10px;">Belum ada scan terbaru.</div>';
+        recentList.innerHTML = '<div style="font-size:0.78rem;color:var(--muted);text-align:center;padding:10px;">Belum ada absen terbaru.</div>';
         return;
       }
       recentList.innerHTML = recents.map(r => {
         const initials = r.nama.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase() || 'ID';
         const isLate = r.status === 'Terlambat';
+        const waktuRingkas = formatTanggalRingkas(r.tanggal, r.jam);
         return `
           <div class="recent-item">
             <div class="recent-left">
               <div class="recent-ava">${initials}</div>
               <div class="recent-info">
                 <strong>${r.nama}</strong>
-                <span>${r.nim} • ${r.tanggal || 'Hari ini'}</span>
+                <span>${waktuRingkas}</span>
               </div>
             </div>
             <span class="recent-time ${isLate ? 'late' : ''}">${r.jam}</span>
