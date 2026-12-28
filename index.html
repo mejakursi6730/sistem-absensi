@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dashboard Absensi — Obsidian Amber</title>
+  <!-- Library untuk Export Excel (.xlsx) & PDF (.pdf) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <style>
     :root {
       --bg-main: #090706;
@@ -578,24 +582,73 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      margin-bottom: 14px;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
     }
 
     .bar-head h3 { font-size: 0.95rem; font-weight: 700; }
     .bar-head .sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
     .bar-head .sub strong { color: var(--emerald-bright); }
 
+    /* Kontrol Rentang Jam */
+    .hour-range-control {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .hour-select {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.72rem;
+      outline: none;
+      cursor: pointer;
+      color-scheme: var(--date-scheme);
+    }
+
+    .hour-select option {
+      background: var(--bg-panel-solid);
+      color: var(--text);
+    }
+
+    .hour-auto-btn {
+      border: none;
+      background: var(--bg-hover);
+      color: var(--amber);
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .hour-auto-btn:hover {
+      background: rgba(249, 115, 22, 0.2);
+    }
+
     .mini-bars {
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       height: 148px;
       padding-top: 16px;
+      overflow-x: auto;
+      padding-bottom: 4px;
     }
 
     .m-bar-col {
       flex: 1;
+      min-width: 34px;
       height: 100%;
       display: flex;
       flex-direction: column;
@@ -627,6 +680,7 @@
     .m-bar-lbl {
       font-size: 0.7rem;
       color: var(--muted);
+      white-space: nowrap;
     }
 
     /* Right Column (Glowing Amber Panel) */
@@ -987,7 +1041,7 @@
     .btn-del:hover { background: rgba(239, 68, 68, 0.24); }
     .btn-del:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* Modal Info Sistem */
+    /* Modal Info Sistem & Export */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1001,7 +1055,7 @@
     .modal-backdrop.open { display: grid; }
     .modal-card {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       background: var(--bg-panel-solid);
       border: 1px solid var(--border);
       border-radius: 22px;
@@ -1041,6 +1095,56 @@
       margin-top: 16px;
       flex-wrap: wrap;
     }
+
+    /* Export Format Grid */
+    .export-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .export-opt {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+    .export-opt:hover {
+      border-color: var(--amber);
+      background: var(--bg-hover);
+      transform: translateY(-2px);
+    }
+    .export-opt-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .export-opt-desc {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+    .export-badge {
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .badge-csv { background: rgba(16, 185, 129, 0.18); color: var(--emerald-bright); }
+    .badge-xlsx { background: rgba(34, 197, 94, 0.18); color: #22c55e; }
+    .badge-pdf { background: rgba(239, 68, 68, 0.18); color: #ef4444; }
+    .badge-json { background: rgba(249, 115, 22, 0.18); color: #fb923c; }
 
     /* Responsive */
     @media (max-width: 1024px) {
@@ -1122,8 +1226,8 @@
           </svg>
         </button>
 
-        <!-- Export CSV / Download -->
-        <button class="nav-btn" title="Export CSV" id="sideExportBtn">
+        <!-- Export Laporan / Download -->
+        <button class="nav-btn" title="Export Laporan" id="sideExportBtn">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
             <polyline points="7 10 12 15 17 10" />
@@ -1230,7 +1334,7 @@
                 </div>
                 <p id="botMessage" style="margin-top:10px;">Halo! Sistem aktif dan siap memantau absensi secara real-time.</p>
               </div>
-              <button class="white-cta-btn" id="heroExportBtn">Export Laporan CSV</button>
+              <button class="white-cta-btn" id="heroExportBtn">Export Laporan (PDF / Excel / CSV)</button>
             </div>
 
             <!-- Bar Chart Card -->
@@ -1240,7 +1344,12 @@
                   <h3>Aktivitas per Jam</h3>
                   <div class="sub">Puncak scan: <strong id="peakHourLabel">--:00</strong></div>
                 </div>
-                <span class="kbd-badge" id="barRangeBadge">07–13 WIB</span>
+                <div class="hour-range-control" title="Atur rentang jam aktivitas">
+                  <select id="barStartHour" class="hour-select" aria-label="Jam Mulai"></select>
+                  <span>–</span>
+                  <select id="barEndHour" class="hour-select" aria-label="Jam Selesai"></select>
+                  <button type="button" id="barAutoBtn" class="hour-auto-btn" title="Otomatis mengikuti data">Auto</button>
+                </div>
               </div>
               <div class="mini-bars" id="chartBox"></div>
             </div>
@@ -1257,7 +1366,7 @@
           <div class="card-stack" id="holoCards"></div>
 
           <div class="quick-pair">
-            <button class="btn-dark-pill" id="exportBtn">↓ Export CSV</button>
+            <button class="btn-dark-pill" id="exportBtn">↓ Export Laporan</button>
             <button class="btn-amber-pill" id="clearAllBtn">🔒 Hapus Semua</button>
           </div>
 
@@ -1308,6 +1417,37 @@
     </main>
   </div>
 
+  <!-- Modal Pilihan Format Export -->
+  <div class="modal-backdrop" id="exportModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Pilih Format Export Laporan</h3>
+        <button class="modal-close" id="closeExportModal">✕</button>
+      </div>
+      <p style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">
+        Mengunduh <strong id="exportCountLabel" style="color:var(--text);">0 data</strong> absensi sesuai tampilan saat ini.
+      </p>
+      <div class="export-grid">
+        <button class="export-opt" id="optExportCSV">
+          <div class="export-opt-title">CSV <span class="export-badge badge-csv">.csv</span></div>
+          <div class="export-opt-desc">Ringan & universal untuk olah data / impor sistem.</div>
+        </button>
+        <button class="export-opt" id="optExportXLSX">
+          <div class="export-opt-title">Excel <span class="export-badge badge-xlsx">.xlsx</span></div>
+          <div class="export-opt-desc">Format standar Microsoft Excel / Google Sheets.</div>
+        </button>
+        <button class="export-opt" id="optExportPDF">
+          <div class="export-opt-title">PDF <span class="export-badge badge-pdf">.pdf</span></div>
+          <div class="export-opt-desc">Laporan rapi siap cetak lengkap dengan tabel.</div>
+        </button>
+        <button class="export-opt" id="optExportJSON">
+          <div class="export-opt-title">JSON <span class="export-badge badge-json">.json</span></div>
+          <div class="export-opt-desc">Format terstruktur untuk cadangan / developer.</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Info Sistem (Dibuka dari tombol RF) -->
   <div class="modal-backdrop" id="systemModal">
     <div class="modal-card">
@@ -1348,8 +1488,13 @@
     const ADMIN_PIN = "1234"; // Ganti PIN ini sesuai keinginanmu sebelum dibagikan ke publik
 
     let allRecords = [];
+    let currentFiltered = [];
     let statusFilter = 'all';
     let isBusy = false;
+
+    // Pengaturan Rentang Jam Aktivitas (Manual / Auto)
+    let customBarStart = localStorage.getItem('rfid-bar-start');
+    let customBarEnd = localStorage.getItem('rfid-bar-end');
 
     const searchInput = document.getElementById('searchInput');
     const dateFilter = document.getElementById('dateFilter');
@@ -1359,13 +1504,69 @@
     const recentList = document.getElementById('recentList');
     const chartBox = document.getElementById('chartBox');
     const areaChartBox = document.getElementById('areaChartBox');
-    const barRangeBadge = document.getElementById('barRangeBadge');
+    const barStartHour = document.getElementById('barStartHour');
+    const barEndHour = document.getElementById('barEndHour');
+    const barAutoBtn = document.getElementById('barAutoBtn');
     const feedbackBox = document.getElementById('feedbackBox');
     const statusText = document.getElementById('statusText');
     const lastUpdate = document.getElementById('lastUpdate');
     const liveClock = document.getElementById('liveClock');
     const botMessageEl = document.getElementById('botMessage');
     const systemModal = document.getElementById('systemModal');
+    const exportModal = document.getElementById('exportModal');
+
+    // Inisialisasi dropdown jam 00:00 - 23:00
+    for (let h = 0; h <= 23; h++) {
+      const label = `${String(h).padStart(2, '0')}:00`;
+      barStartHour.add(new Option(label, h));
+      barEndHour.add(new Option(label, h));
+    }
+
+    function syncHourSelectUI(hours) {
+      if (hours && hours.length > 0) {
+        barStartHour.value = parseInt(hours[0], 10);
+        barEndHour.value = parseInt(hours[hours.length - 1], 10);
+      }
+      const isCustom = customBarStart !== null && customBarEnd !== null;
+      barAutoBtn.style.opacity = isCustom ? '1' : '0.55';
+    }
+
+    barStartHour.addEventListener('change', () => {
+      let s = parseInt(barStartHour.value, 10);
+      let e = parseInt(barEndHour.value, 10);
+      if (s > e) {
+        e = s;
+        barEndHour.value = e;
+      }
+      customBarStart = String(s);
+      customBarEnd = String(e);
+      localStorage.setItem('rfid-bar-start', customBarStart);
+      localStorage.setItem('rfid-bar-end', customBarEnd);
+      renderBarChart(currentFiltered);
+    });
+
+    barEndHour.addEventListener('change', () => {
+      let s = parseInt(barStartHour.value, 10);
+      let e = parseInt(barEndHour.value, 10);
+      if (e < s) {
+        s = e;
+        barStartHour.value = s;
+      }
+      customBarStart = String(s);
+      customBarEnd = String(e);
+      localStorage.setItem('rfid-bar-start', customBarStart);
+      localStorage.setItem('rfid-bar-end', customBarEnd);
+      renderBarChart(currentFiltered);
+    });
+
+    barAutoBtn.addEventListener('click', () => {
+      customBarStart = null;
+      customBarEnd = null;
+      localStorage.removeItem('rfid-bar-start');
+      localStorage.removeItem('rfid-bar-end');
+      renderBarChart(currentFiltered);
+      showFeedback('Rentang jam aktivitas dikembalikan ke mode otomatis.', 'info');
+    });
 
     // --- Smooth Scroll Helper (Halus dengan easing cubic-out) ---
     let scrollAnimId = null;
@@ -1400,7 +1601,6 @@
       const targetY = Math.max(0, rect.top + window.pageYOffset - offset);
       smoothScrollToY(targetY, 650);
 
-      // Efek highlight halus pada panel yang dituju
       el.classList.remove('panel-focus');
       void el.offsetWidth;
       el.classList.add('panel-focus');
@@ -1444,7 +1644,7 @@
     window.addEventListener('resize', () => moveNavIndicator(document.querySelector('.side-top .nav-btn.active')));
     moveNavIndicator(document.querySelector('.side-top .nav-btn.active'));
 
-    // Verifikasi PIN Admin (aktif selama tab browser belum ditutup)
+    // Verifikasi PIN Admin
     function isAdminUnlocked() {
       return sessionStorage.getItem('rfid-admin-unlocked') === 'true';
     }
@@ -1485,6 +1685,10 @@
       searchInput.value = '';
       dateFilter.value = '';
       statusFilter = 'all';
+      customBarStart = null;
+      customBarEnd = null;
+      localStorage.removeItem('rfid-bar-start');
+      localStorage.removeItem('rfid-bar-end');
       document.querySelectorAll('.filter-pill').forEach(b => {
         b.classList.toggle('active', b.dataset.filter === 'all');
       });
@@ -1539,6 +1743,19 @@
       setTimeout(() => lateThresholdInput.focus(), 680);
     });
 
+    // Modal Export Laporan Multi-Format
+    function openExportModal() {
+      const count = currentFiltered.length > 0 ? currentFiltered.length : allRecords.length;
+      document.getElementById('exportCountLabel').textContent = `${count} data`;
+      exportModal.classList.add('open');
+    }
+    document.getElementById('closeExportModal').addEventListener('click', () => {
+      exportModal.classList.remove('open');
+    });
+    exportModal.addEventListener('click', (e) => {
+      if (e.target === exportModal) exportModal.classList.remove('open');
+    });
+
     // Theme Toggle (Dark / Light Mode)
     const themeToggleBtn = document.getElementById('themeToggleBtn');
     const themeIconSun = document.getElementById('themeIconSun');
@@ -1566,7 +1783,10 @@
         e.preventDefault();
         searchInput.focus();
       }
-      if (e.key === 'Escape') systemModal.classList.remove('open');
+      if (e.key === 'Escape') {
+        systemModal.classList.remove('open');
+        exportModal.classList.remove('open');
+      }
     });
 
     function getTimeGreeting() {
@@ -1579,8 +1799,8 @@
     const botLines = [
       () => `${getTimeGreeting()} Sistem aktif dan siap memantau absensi secara real-time.`,
       () => `Batas keterlambatan saat ini pukul ${lateThreshold} WIB. Klik ikon RF untuk info lengkap.`,
-      () => 'Klik logo R hijau di kiri atas kapan saja untuk mereset semua filter.',
-      () => 'Tombol hapus sudah dilindungi PIN Admin agar aman saat dibagikan.'
+      () => 'Sekarang kamu bisa export laporan ke format CSV, Excel (.xlsx), PDF, atau JSON!',
+      () => 'Rentang jam di grafik Aktivitas per Jam bisa diatur manual atau mode Auto.'
     ];
     let botIdx = 0;
     function setBotSpeech(text) { botMessageEl.textContent = text; }
@@ -1601,7 +1821,6 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    // Format ringkas hari, tanggal, bulan, tahun, jam tanpa GMT+0700
     function formatTanggalRingkas(tglStr, jamStr) {
       if (!tglStr) return jamStr || 'Hari ini';
       const parsed = new Date(tglStr);
@@ -1651,6 +1870,17 @@
       const list = [];
       for (let h = start; h <= end; h++) list.push(String(h).padStart(2, '0'));
       return list.slice(-maxBars);
+    }
+
+    function getBarChartHours(records) {
+      if (customBarStart !== null && customBarEnd !== null) {
+        const s = Math.max(0, Math.min(23, parseInt(customBarStart, 10)));
+        const e = Math.max(s, Math.min(23, parseInt(customBarEnd, 10)));
+        const list = [];
+        for (let h = s; h <= e; h++) list.push(String(h).padStart(2, '0'));
+        return list;
+      }
+      return getDynamicHours(records, 6);
     }
 
     function tentukanStatus(jamStr) {
@@ -1717,7 +1947,6 @@
       document.getElementById('pctTepat').textContent = `↑ ${pct}% Tepat Waktu`;
     }
 
-    // Grafik Area dengan label angka, garis grid, dan tooltip interaktif
     function renderAreaChart(records) {
       const hours = getDynamicHours(records, 7);
       const stats = hours.map(h => {
@@ -1789,20 +2018,20 @@
     }
 
     function renderBarChart(records) {
-      const hours = getDynamicHours(records, 6);
+      const hours = getBarChartHours(records);
+      syncHourSelectUI(hours);
+
       const counts = hours.map(h => {
         const target = parseInt(h, 10);
         return records.filter(r => extractHour(r.jam) === target).length;
       });
       const maxVal = Math.max(...counts, 1);
-      const peakIdx = counts.indexOf(Math.max(...counts));
-      document.getElementById('peakHourLabel').textContent = Math.max(...counts) > 0 ? `${hours[peakIdx]}:00` : '--:00';
-      if (barRangeBadge) {
-        barRangeBadge.textContent = `${hours[0]}–${hours[hours.length - 1]} WIB`;
-      }
+      const maxCount = Math.max(...counts);
+      const peakIdx = counts.indexOf(maxCount);
+      document.getElementById('peakHourLabel').textContent = maxCount > 0 ? `${hours[peakIdx]}:00` : '--:00';
 
       chartBox.innerHTML = hours.map((h, i) => {
-        const isPeak = counts[i] === Math.max(...counts) && counts[i] > 0;
+        const isPeak = counts[i] === maxCount && counts[i] > 0;
         const pct = counts[i] > 0 ? Math.max(18, Math.round((counts[i] / maxVal) * 85)) : 10;
         return `
           <div class="m-bar-col">
@@ -1971,6 +2200,7 @@
         const matchS = statusFilter === 'all' || r.status === statusFilter;
         return matchQ && matchD && matchS;
       });
+      currentFiltered = filtered;
       renderSummary(filtered);
       renderAreaChart(filtered);
       renderBarChart(filtered);
@@ -1997,20 +2227,116 @@
       }
     }
 
+    // --- Fungsi Export Multi-Format ---
+    function getExportDataset() {
+      return currentFiltered.length > 0 ? currentFiltered : allRecords;
+    }
+
+    function getExportFilename(ext) {
+      return `absensi-rfid-${new Date().toISOString().slice(0, 10)}.${ext}`;
+    }
+
     function exportCSV() {
-      if (allRecords.length === 0) return showFeedback('Tidak ada data untuk diekspor.', 'error');
+      const data = getExportDataset();
+      if (data.length === 0) return showFeedback('Tidak ada data untuk diekspor.', 'error');
       const header = ['Nama', 'NIM', 'Angkatan', 'Program Studi', 'Jenis Kelamin', 'Tanggal', 'Jam', 'Status'];
-      const rows = allRecords.map(r => [r.nama, r.nim, r.angkatan, r.prodi, r.jk, r.tanggal, r.jam, r.status]);
-      const csv = [header, ...rows].map(row => row.join(',')).join('\n');
+      const rows = data.map(r => [r.nama, r.nim, r.angkatan, r.prodi, r.jk, r.tanggal, r.jam, r.status]);
+      const csv = [header, ...rows].map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `absensi-rfid-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = getExportFilename('csv');
       a.click();
       URL.revokeObjectURL(url);
+      exportModal.classList.remove('open');
       setBotSpeech('File CSV sudah berhasil diunduh!');
-      showFeedback('File CSV diunduh.', 'success');
+      showFeedback('File CSV berhasil diunduh.', 'success');
+    }
+
+    function exportXLSX() {
+      const data = getExportDataset();
+      if (data.length === 0) return showFeedback('Tidak ada data untuk diekspor.', 'error');
+      if (typeof XLSX === 'undefined') {
+        return showFeedback('Library Excel gagal dimuat. Periksa koneksi internet.', 'error');
+      }
+      const rows = data.map((r, i) => ({
+        'No': i + 1,
+        'Nama': r.nama,
+        'NIM': r.nim,
+        'Angkatan': r.angkatan,
+        'Program Studi': r.prodi,
+        'Jenis Kelamin': r.jk,
+        'Tanggal': r.tanggal,
+        'Jam': r.jam,
+        'Status': r.status
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Data Absensi');
+      XLSX.writeFile(wb, getExportFilename('xlsx'));
+      exportModal.classList.remove('open');
+      setBotSpeech('File Excel (.xlsx) sudah berhasil diunduh!');
+      showFeedback('File Excel (.xlsx) berhasil diunduh.', 'success');
+    }
+
+    function exportPDF() {
+      const data = getExportDataset();
+      if (data.length === 0) return showFeedback('Tidak ada data untuk diekspor.', 'error');
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        return showFeedback('Library PDF gagal dimuat. Periksa koneksi internet.', 'error');
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+      const tglCetak = new Date().toLocaleString('id-ID');
+
+      doc.setFontSize(16);
+      doc.text('Laporan Absensi RFID', 40, 40);
+      doc.setFontSize(10);
+      doc.setTextColor(100);
+      doc.text(`Dicetak: ${tglCetak} WIB  •  Total: ${data.length} data`, 40, 58);
+
+      const head = [['No', 'Nama', 'NIM', 'Angkatan', 'Program Studi', 'Jenis Kelamin', 'Tanggal', 'Jam', 'Status']];
+      const body = data.map((r, i) => [
+        i + 1, r.nama, r.nim, r.angkatan, r.prodi, r.jk, r.tanggal || '-', r.jam, r.status
+      ]);
+
+      doc.autoTable({
+        startY: 72,
+        head,
+        body,
+        theme: 'grid',
+        styles: { fontSize: 9, cellPadding: 6 },
+        headStyles: { fillColor: [234, 88, 12], textColor: 255 }
+      });
+
+      doc.save(getExportFilename('pdf'));
+      exportModal.classList.remove('open');
+      setBotSpeech('Laporan PDF sudah berhasil diunduh!');
+      showFeedback('Laporan PDF berhasil diunduh.', 'success');
+    }
+
+    function exportJSON() {
+      const data = getExportDataset();
+      if (data.length === 0) return showFeedback('Tidak ada data untuk diekspor.', 'error');
+      const payload = {
+        exported_at: new Date().toISOString(),
+        total: data.length,
+        late_threshold: lateThreshold,
+        data: data.map(({ nama, nim, angkatan, prodi, jk, tanggal, jam, status }) => ({
+          nama, nim, angkatan, prodi, jk, tanggal, jam, status
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = getExportFilename('json');
+      a.click();
+      URL.revokeObjectURL(url);
+      exportModal.classList.remove('open');
+      setBotSpeech('File JSON sudah berhasil diunduh!');
+      showFeedback('File JSON berhasil diunduh.', 'success');
     }
 
     searchInput.addEventListener('input', applyFilter);
@@ -2018,9 +2344,18 @@
     document.getElementById('topRefreshBtn').addEventListener('click', loadData);
     document.getElementById('rightRefreshBtn').addEventListener('click', loadData);
     document.getElementById('sideRefreshBtn').addEventListener('click', loadData);
-    document.getElementById('exportBtn').addEventListener('click', exportCSV);
-    document.getElementById('heroExportBtn').addEventListener('click', exportCSV);
-    document.getElementById('sideExportBtn').addEventListener('click', exportCSV);
+
+    // Semua tombol Export membuka modal pilihan format
+    document.getElementById('exportBtn').addEventListener('click', openExportModal);
+    document.getElementById('heroExportBtn').addEventListener('click', openExportModal);
+    document.getElementById('sideExportBtn').addEventListener('click', openExportModal);
+
+    // Aksi di dalam modal export
+    document.getElementById('optExportCSV').addEventListener('click', exportCSV);
+    document.getElementById('optExportXLSX').addEventListener('click', exportXLSX);
+    document.getElementById('optExportPDF').addEventListener('click', exportPDF);
+    document.getElementById('optExportJSON').addEventListener('click', exportJSON);
+
     document.getElementById('clearAllBtn').addEventListener('click', clearAllRecords);
     document.getElementById('tableClearBtn').addEventListener('click', clearAllRecords);
 
