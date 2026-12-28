@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Absensi — Obsidian Amber</title>
+  <style>
+    :root {
+      --bg-main: #090706;
+      --bg-shell: rgba(14, 11, 10, 0.82);
+      --bg-sidebar: rgba(10, 8, 7, 0.9);
+      --bg-panel: rgba(20, 16, 14, 0.86);
+      --bg-panel-solid: #14100e;
+      --bg-input: rgba(255, 255, 255, 0.06);
+      --bg-hover: rgba(255, 255, 255, 0.07);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-soft: rgba(255, 255, 255, 0.05);
+      --text: #fafaf9;
+      --text-secondary: #e7e5e4;
+      --muted: #a8a29e;
+      --amber: #f97316;
+      --amber-deep: #c2410c;
+      --amber-glow: rgba(249, 115, 22, 0.32);
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --danger: #ef4444;
+      --shadow-shell: 0 30px 80px rgba(0, 0, 0, 0.65);
+      --body-grad-1: rgba(234, 88, 12, 0.22);
+      --body-grad-2: rgba(194, 65, 12, 0.16);
+      --right-col-bg: radial-gradient(circle at 50% 8%, rgba(251, 146, 60, 0.55), transparent 46%),
+                      linear-gradient(180deg, #431d0c 0%, #170e0b 44%, #100c0a 100%);
+      --right-col-border: rgba(251, 146, 60, 0.28);
+      --recent-bg: rgba(255, 255, 255, 0.05);
+      --recent-border: rgba(255, 255, 255, 0.07);
+      --bar-bg: linear-gradient(180deg, rgba(120, 72, 42, 0.85), rgba(38, 22, 16, 0.55));
+      --pill-active-bg: rgba(255, 255, 255, 0.12);
+      --pill-active-border: rgba(255, 255, 255, 0.18);
+      --pill-active-color: #ffffff;
+      --uid-bg: rgba(249, 115, 22, 0.14);
+      --uid-color: #fdba74;
+      --date-scheme: dark;
+      --btn-dark-bg: rgba(255, 255, 255, 0.12);
+      --btn-dark-color: #ffffff;
+      --btn-dark-border: rgba(255, 255, 255, 0.12);
+      --chart-label: #a8a29e;
+      --grid-line: rgba(255, 255, 255, 0.07);
+      --tooltip-bg: rgba(15, 12, 10, 0.94);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+    }
+
+    /* Light Mode Theme */
+    body.light-mode {
+      --bg-main: #f5f2ed;
+      --bg-shell: rgba(255, 255, 255, 0.9);
+      --bg-sidebar: rgba(250, 248, 245, 0.95);
+      --bg-panel: #ffffff;
+      --bg-panel-solid: #ffffff;
+      --bg-input: rgba(15, 10, 5, 0.05);
+      --bg-hover: rgba(15, 10, 5, 0.06);
+      --border: rgba(28, 25, 23, 0.1);
+      --border-soft: rgba(28, 25, 23, 0.06);
+      --text: #1c1917;
+      --text-secondary: #44403c;
+      --muted: #78716c;
+      --emerald-bright: #059669;
+      --shadow-shell: 0 24px 60px rgba(28, 25, 23, 0.1);
+      --body-grad-1: rgba(249, 115, 22, 0.14);
+      --body-grad-2: rgba(251, 146, 60, 0.12);
+      --right-col-bg: radial-gradient(circle at 50% 0%, rgba(251, 146, 60, 0.25), transparent 50%),
+                      linear-gradient(180deg, #fff7ed 0%, #ffffff 52%, #fafaf9 100%);
+      --right-col-border: rgba(249, 115, 22, 0.22);
+      --recent-bg: rgba(28, 25, 23, 0.035);
+      --recent-border: rgba(28, 25, 23, 0.08);
+      --bar-bg: linear-gradient(180deg, rgba(249, 115, 22, 0.45), rgba(254, 215, 170, 0.65));
+      --pill-active-bg: #1c1917;
+      --pill-active-border: #1c1917;
+      --pill-active-color: #ffffff;
+      --uid-bg: rgba(249, 115, 22, 0.12);
+      --uid-color: #c2410c;
+      --date-scheme: light;
+      --btn-dark-bg: rgba(28, 25, 23, 0.08);
+      --btn-dark-color: #1c1917;
+      --btn-dark-border: rgba(28, 25, 23, 0.12);
+      --chart-label: #78716c;
+      --grid-line: rgba(28, 25, 23, 0.08);
+      --tooltip-bg: rgba(28, 25, 23, 0.94);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(circle at 82% 18%, var(--body-grad-1), transparent 36%),
+        radial-gradient(circle at 18% 82%, var(--body-grad-2), transparent 38%);
+      color: var(--text);
+      padding: 18px;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Shell Layout */
+    .app-frame {
+      max-width: 1320px;
+      margin: 0 auto;
+      background: var(--bg-shell);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      min-height: calc(100vh - 36px);
+      overflow: hidden;
+      box-shadow: var(--shadow-shell);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      border-right: 1px solid var(--border);
+      padding: 20px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-sidebar);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .side-top, .side-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #10b981, #34d399);
+      color: #052e16;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.2rem;
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.4);
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .logo-mark:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 6px 24px rgba(16, 185, 129, 0.55);
+    }
+
+    .nav-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.45);
+    }
+
+    /* Main Content Area */
+    .main-area {
+      padding: 20px 24px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      flex: 1;
+      max-width: 380px;
+      min-width: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 14px 9px 16px;
+      gap: 10px;
+    }
+
+    .search-wrap input {
+      border: none;
+      background: transparent;
+      outline: none;
+      color: var(--text);
+      font-size: 0.88rem;
+      width: 100%;
+    }
+
+    .search-wrap input::placeholder { color: #78716c; }
+
+    .kbd-badge {
+      font-size: 0.7rem;
+      color: var(--muted);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .icon-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .icon-circle:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .clock-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 12px 4px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      cursor: pointer;
+      color: inherit;
+      text-align: left;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+    .profile-pill:hover {
+      border-color: var(--amber);
+      transform: translateY(-1px);
+    }
+
+    .profile-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f97316, #fb923c);
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .profile-meta { line-height: 1.15; }
+    .profile-meta strong { font-size: 0.8rem; display: block; }
+    .profile-meta span { font-size: 0.68rem; color: var(--emerald-bright); display: flex; align-items: center; gap: 4px; }
+    .profile-meta span.offline { color: var(--danger); }
+
+    /* Dashboard Grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.85fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* Top Area Chart Card */
+    .hero-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .hero-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .hero-metric {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .hero-metric h2 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .pct-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--emerald-bright);
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-pill:hover { color: var(--text); }
+    .filter-pill.active {
+      background: var(--pill-active-bg);
+      border-color: var(--pill-active-border);
+      color: var(--pill-active-color);
+    }
+
+    .area-chart-wrap {
+      width: 100%;
+      height: 185px;
+      position: relative;
+      margin: 6px 0 8px;
+    }
+
+    .area-chart-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .chart-point {
+      cursor: pointer;
+      transition: r 0.15s ease;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--tooltip-bg);
+      color: #fff;
+      font-size: 0.74rem;
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      transform: translate(-50%, -115%);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      z-index: 10;
+    }
+    .chart-tooltip.show { opacity: 1; }
+
+    .chart-legend {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .legend-items {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .dot-sq {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      margin-right: 5px;
+    }
+
+    /* Bottom Two Cards */
+    .sub-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 18px;
+    }
+
+    /* Warm Orange Promo / Bot Card */
+    .orange-bot-card {
+      background:
+        radial-gradient(circle at 85% 20%, rgba(253, 186, 116, 0.45), transparent 48%),
+        linear-gradient(145deg, #c2410c 0%, #9a3412 48%, #29150e 100%);
+      border: 1px solid rgba(251, 146, 60, 0.35);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 230px;
+      position: relative;
+      overflow: hidden;
+      color: #fafaf9;
+    }
+
+    .bot-card-top h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+
+    .bot-card-top p {
+      font-size: 0.8rem;
+      color: rgba(255, 237, 213, 0.88);
+      line-height: 1.4;
+    }
+
+    .bot-mini-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bot-avatar-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .white-cta-btn {
+      width: 100%;
+      border: none;
+      background: #ffffff;
+      color: #0c0a09;
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 11px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .white-cta-btn:hover { transform: translateY(-2px); opacity: 0.94; }
+
+    /* Bar Chart Card */
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .bar-head h3 { font-size: 0.95rem; font-weight: 700; }
+    .bar-head .sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .bar-head .sub strong { color: var(--emerald-bright); }
+
+    .mini-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      height: 148px;
+      padding-top: 16px;
+    }
+
+    .m-bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .m-bar-val {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .m-bar {
+      width: 100%;
+      max-width: 38px;
+      border-radius: 8px 8px 4px 4px;
+      background: var(--bar-bg);
+      transition: height 0.3s ease;
+      position: relative;
+    }
+
+    .m-bar.peak {
+      background: linear-gradient(180deg, #34d399 0%, #059669 55%, rgba(6, 78, 59, 0.25) 100%);
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.45);
+    }
+
+    .m-bar-lbl {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    /* Right Column (Glowing Amber Panel) */
+    .right-col {
+      background: var(--right-col-bg);
+      border: 1px solid var(--right-col-border);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .right-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .right-head h3 { font-size: 0.96rem; font-weight: 700; }
+
+    .ghost-pill {
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Stacked RFID Card Visual */
+    .card-stack {
+      position: relative;
+      height: 178px;
+      margin-top: 4px;
+    }
+
+    .stack-back-1, .stack-back-2 {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      height: 120px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .stack-back-1 {
+      top: 0;
+      left: 26px;
+      right: 26px;
+      background: linear-gradient(135deg, rgba(194, 65, 12, 0.55), rgba(67, 20, 7, 0.7));
+    }
+
+    .stack-back-2 {
+      top: 16px;
+      background: linear-gradient(135deg, rgba(234, 88, 12, 0.65), rgba(28, 16, 12, 0.85));
+    }
+
+    .rfid-front-card {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 34px;
+      height: 144px;
+      border-radius: 20px;
+      padding: 18px;
+      background: linear-gradient(135deg, #271b16 0%, #140f0d 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 20px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #fed7aa;
+    }
+
+    .card-chip {
+      width: 32px;
+      height: 22px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #d6d3d1, #78716c);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .card-bottom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .card-name { font-size: 1.08rem; font-weight: 800; color: #fff; }
+    .card-nim { font-size: 0.75rem; color: #a8a29e; font-family: ui-monospace, monospace; }
+
+    .status-chip {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+    }
+
+    .status-chip.late {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fbbf24;
+    }
+
+    /* Quick Action Pair Buttons */
+    .quick-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-dark-pill, .btn-amber-pill {
+      border: none;
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .btn-dark-pill {
+      background: var(--btn-dark-bg);
+      color: var(--btn-dark-color);
+      border: 1px solid var(--btn-dark-border);
+    }
+
+    .btn-amber-pill {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(249, 115, 22, 0.35);
+    }
+
+    .btn-dark-pill:hover, .btn-amber-pill:hover { transform: translateY(-2px); }
+
+    /* Recent Scans List */
+    .recent-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2px;
+    }
+
+    .recent-head h4 { font-size: 0.88rem; font-weight: 700; }
+    .recent-head button {
+      border: none;
+      background: transparent;
+      color: #ea580c;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .recent-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .recent-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--recent-bg);
+      border: 1px solid var(--recent-border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      gap: 10px;
+    }
+
+    .recent-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .recent-ava {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(249, 115, 22, 0.22);
+      color: #ea580c;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+
+    .recent-info strong {
+      display: block;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .recent-info span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .recent-time {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--emerald-bright);
+      white-space: nowrap;
+    }
+
+    .recent-time.late { color: #ea580c; }
+
+    /* Table Section */
+    .table-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .table-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .late-setting {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .late-setting input[type="time"] {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.78rem;
+      outline: none;
+      color-scheme: var(--date-scheme);
+      cursor: pointer;
+    }
+
+    .date-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      outline: none;
+      color-scheme: var(--date-scheme);
+    }
+
+    .btn-clear-all {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #ef4444;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-clear-all:hover { background: rgba(239, 68, 68, 0.24); }
+
+    .feedback {
+      font-size: 0.8rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      display: none;
+      font-weight: 600;
+    }
+    .feedback.show { display: block; }
+    .feedback.success { background: rgba(16, 185, 129, 0.16); color: var(--emerald-bright); }
+    .feedback.error { background: rgba(239, 68, 68, 0.16); color: #ef4444; }
+    .feedback.info { background: rgba(249, 115, 22, 0.16); color: #ea580c; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      padding: 11px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    th {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .uid-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--uid-bg);
+      color: var(--uid-color);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .pill-hadir { background: rgba(16, 185, 129, 0.16); color: var(--emerald-bright); }
+    .pill-terlambat { background: rgba(245, 158, 11, 0.2); color: #d97706; }
+
+    .btn-del {
+      background: rgba(239, 68, 68, 0.12);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-del:hover { background: rgba(239, 68, 68, 0.24); }
+    .btn-del:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Modal Info Sistem */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 100;
+      backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      color: var(--text);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 { font-size: 1rem; font-weight: 800; }
+    .modal-close {
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    .modal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 0.84rem;
+      gap: 10px;
+    }
+    .modal-row span { color: var(--muted); }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 780px) {
+      body { padding: 10px; }
+      .app-frame {
+        grid-template-columns: 1fr;
+        border-radius: 20px;
+      }
+      .sidebar {
+        flex-direction: row;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 10px 14px;
+      }
+      .side-top, .side-bottom { flex-direction: row; gap: 8px; }
+      .logo-mark { margin-bottom: 0; width: 36px; height: 36px; }
+      .sub-grid { grid-template-columns: 1fr; }
+      .main-area { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <!-- Left Rail Sidebar -->
+    <aside class="sidebar">
+      <div class="side-top">
+        <!-- Tombol R: Reset Filter & Kembali ke Atas -->
+        <button class="logo-mark" id="logoResetBtn" title="Reset semua filter & kembali ke atas">R</button>
+
+        <!-- Overview / Home -->
+        <button class="nav-btn active" title="Overview" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5" />
+            <path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10" />
+          </svg>
+        </button>
+
+        <!-- Grafik / Analytics -->
+        <button class="nav-btn" title="Grafik" onclick="document.getElementById('chartPanel').scrollIntoView({behavior:'smooth'})">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
+          </svg>
+        </button>
+
+        <!-- Riwayat / Table -->
+        <button class="nav-btn" title="Riwayat" onclick="document.getElementById('tablePanel').scrollIntoView({behavior:'smooth'})">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+            <line x1="9" y1="12" x2="15" y2="12" />
+            <line x1="9" y1="16" x2="13" y2="16" />
+          </svg>
+        </button>
+
+        <!-- Export CSV / Download -->
+        <button class="nav-btn" title="Export CSV" id="sideExportBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="side-bottom">
+        <!-- Refresh -->
+        <button class="nav-btn" title="Refresh" id="sideRefreshBtn">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
+            <polyline points="21 3 21 8 16 8" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard -->
+    <main class="main-area">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="search-wrap">
+          <span>🔍</span>
+          <input type="text" id="searchInput" placeholder="Cari nama, NIM, angkatan, atau prodi..." />
+          <span class="kbd-badge">Ctrl + K</span>
+        </div>
+
+        <div class="topbar-right">
+          <div class="clock-pill" id="liveClock">Memuat...</div>
+          <!-- Theme Toggle Button -->
+          <button class="icon-circle" id="themeToggleBtn" title="Ganti Mode Gelap / Terang">
+            <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+          <button class="icon-circle" id="topRefreshBtn" title="Refresh Data">↻</button>
+          <!-- Tombol RF: Info & Pengaturan Sistem -->
+          <button class="profile-pill" id="systemInfoBtn" title="Lihat status koneksi & pengaturan">
+            <div class="profile-avatar">RF</div>
+            <div class="profile-meta">
+              <strong>Dashboard Absensi</strong>
+              <span id="statusText" class="offline">● MEMUAT...</span>
+            </div>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Split Grid -->
+      <section class="dashboard-grid">
+        <!-- Left Column -->
+        <div class="left-col">
+          <!-- Total Kehadiran Area Chart -->
+          <div class="panel">
+            <div class="hero-head">
+              <div>
+                <div class="hero-label">Total Kehadiran</div>
+                <div class="hero-metric">
+                  <h2 id="totalHadir">0</h2>
+                  <span class="pct-badge" id="pctTepat">0% Tepat Waktu</span>
+                </div>
+              </div>
+              <div class="pill-group">
+                <button class="filter-pill active" data-filter="all">Semua</button>
+                <button class="filter-pill" data-filter="Hadir">Tepat Waktu</button>
+                <button class="filter-pill" data-filter="Terlambat">Terlambat</button>
+              </div>
+            </div>
+
+            <div class="area-chart-wrap" id="areaChartBox"></div>
+
+            <div class="chart-legend">
+              <span>Update terakhir: <strong id="lastUpdate">--:--:--</strong> WIB • <em id="chartHint">Arahkan kursor ke titik untuk detail</em></span>
+              <div class="legend-items">
+                <span><i class="dot-sq" style="background:#f97316"></i>Tepat Waktu: <strong id="totalTepat">0</strong></span>
+                <span><i class="dot-sq" style="background:#10b981"></i>Terlambat: <strong id="totalTerlambat">0</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Two Cards -->
+          <div class="sub-grid">
+            <!-- Warm Orange Bot Card -->
+            <div class="orange-bot-card" id="botBanner">
+              <div class="bot-card-top">
+                <div class="bot-mini-row">
+                  <div class="bot-avatar-badge" title="Klik Aiko">🤖</div>
+                  <div>
+                    <div style="font-size:0.72rem;color:#fed7aa;font-weight:700;">Aiko • Assistant</div>
+                    <h3>RFID Smart Monitor</h3>
+                  </div>
+                </div>
+                <p id="botMessage" style="margin-top:10px;">Halo! Sistem aktif dan siap memantau absensi secara real-time.</p>
+              </div>
+              <button class="white-cta-btn" id="heroExportBtn">Export Laporan CSV</button>
+            </div>
+
+            <!-- Bar Chart Card -->
+            <div class="panel" id="chartPanel">
+              <div class="bar-head">
+                <div>
+                  <h3>Aktivitas per Jam</h3>
+                  <div class="sub">Puncak scan: <strong id="peakHourLabel">--:00</strong></div>
+                </div>
+                <span class="kbd-badge" id="barRangeBadge">07–13 WIB</span>
+              </div>
+              <div class="mini-bars" id="chartBox"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column (Glowing Amber Card Stack) -->
+        <aside class="right-col">
+          <div class="right-head">
+            <h3>Kartu RFID Terbaru</h3>
+            <button class="ghost-pill" id="rightRefreshBtn">Refresh</button>
+          </div>
+
+          <div class="card-stack" id="holoCards"></div>
+
+          <div class="quick-pair">
+            <button class="btn-dark-pill" id="exportBtn">↓ Export CSV</button>
+            <button class="btn-amber-pill" id="clearAllBtn">🔒 Hapus Semua</button>
+          </div>
+
+          <div class="recent-head">
+            <h4>Scan Terbaru</h4>
+            <button onclick="document.getElementById('tablePanel').scrollIntoView({behavior:'smooth'})">Lihat Semua</button>
+          </div>
+
+          <div class="recent-list" id="recentList"></div>
+        </aside>
+      </section>
+
+      <!-- Full Width Attendance Table -->
+      <section class="panel" id="tablePanel">
+        <div class="table-head">
+          <h3 style="font-size:1rem;">Riwayat Absensi Lengkap</h3>
+          <div class="table-tools">
+            <label class="late-setting" title="Atur batas waktu keterlambatan">
+              <span>Batas Telat:</span>
+              <input type="time" id="lateThresholdInput" value="08:00" />
+            </label>
+            <input type="date" id="dateFilter" class="date-input" />
+            <button class="btn-clear-all" id="tableClearBtn">🔒 Hapus Semua Data</button>
+          </div>
+        </div>
+
+        <div id="feedbackBox" class="feedback"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama</th>
+                <th>NIM</th>
+                <th>Angkatan</th>
+                <th>Program Studi</th>
+                <th>Jenis Kelamin</th>
+                <th>Jam</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Info Sistem (Dibuka dari tombol RF) -->
+  <div class="modal-backdrop" id="systemModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Status & Pengaturan Sistem</h3>
+        <button class="modal-close" id="closeSystemModal">✕</button>
+      </div>
+      <div class="modal-row">
+        <span>Koneksi Server</span>
+        <strong id="modalStatus">MEMUAT...</strong>
+      </div>
+      <div class="modal-row">
+        <span>Total Data Tersimpan</span>
+        <strong id="modalTotalData">0 baris</strong>
+      </div>
+      <div class="modal-row">
+        <span>Batas Keterlambatan</span>
+        <strong id="modalLateLimit">08:00 WIB</strong>
+      </div>
+      <div class="modal-row">
+        <span>Status Akses Hapus</span>
+        <strong id="modalAdminStatus">Terkunci (PIN)</strong>
+      </div>
+      <div class="modal-row">
+        <span>Sinkronisasi Terakhir</span>
+        <strong id="modalLastSync">--:--:-- WIB</strong>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-dark-pill" style="flex:1" id="modalSyncNowBtn">Sinkron Sekarang</button>
+        <button class="btn-amber-pill" style="flex:1" id="modalJumpLateBtn">Ubah Batas Telat</button>
+        <button class="btn-clear-all" style="width:100%;display:none;" id="modalLockAdminBtn">🔒 Kunci Akses Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxs1AxOTzSIe1KabjGudd1zxkFmx7klo7Fp4LVDNYXfoHsz2bw6zDN9xnnyStMnStQq/exec";
+    const ADMIN_PIN = "1234"; // Ganti PIN ini sesuai keinginanmu sebelum dibagikan ke publik
+
+    let allRecords = [];
+    let statusFilter = 'all';
+    let isBusy = false;
+
+    const searchInput = document.getElementById('searchInput');
+    const dateFilter = document.getElementById('dateFilter');
+    const lateThresholdInput = document.getElementById('lateThresholdInput');
+    const attendanceBody = document.getElementById('attendanceBody');
+    const holoCards = document.getElementById('holoCards');
+    const recentList = document.getElementById('recentList');
+    const chartBox = document.getElementById('chartBox');
+    const areaChartBox = document.getElementById('areaChartBox');
+    const barRangeBadge = document.getElementById('barRangeBadge');
+    const feedbackBox = document.getElementById('feedbackBox');
+    const statusText = document.getElementById('statusText');
+    const lastUpdate = document.getElementById('lastUpdate');
+    const liveClock = document.getElementById('liveClock');
+    const botMessageEl = document.getElementById('botMessage');
+    const systemModal = document.getElementById('systemModal');
+
+    // Verifikasi PIN Admin (aktif selama tab browser belum ditutup)
+    function isAdminUnlocked() {
+      return sessionStorage.getItem('rfid-admin-unlocked') === 'true';
+    }
+
+    function verifyAdminPin() {
+      if (isAdminUnlocked()) return true;
+      const input = prompt('Masukkan PIN Admin untuk menghapus data:');
+      if (input === null) return false;
+      if (input.trim() === ADMIN_PIN) {
+        sessionStorage.setItem('rfid-admin-unlocked', 'true');
+        updateModalInfo();
+        showFeedback('Akses admin terbuka untuk sesi ini.', 'success');
+        return true;
+      }
+      showFeedback('PIN salah! Aksi hapus dibatalkan.', 'error');
+      return false;
+    }
+
+    // Load & simpan batas waktu keterlambatan
+    let lateThreshold = localStorage.getItem('rfid-late-threshold') || '08:00';
+    lateThresholdInput.value = lateThreshold;
+
+    lateThresholdInput.addEventListener('change', () => {
+      lateThreshold = lateThresholdInput.value || '08:00';
+      localStorage.setItem('rfid-late-threshold', lateThreshold);
+      allRecords = allRecords.map(r => ({
+        ...r,
+        status: tentukanStatus(r.jam)
+      }));
+      applyFilter();
+      updateModalInfo();
+      showFeedback(`Batas keterlambatan diubah ke ${lateThreshold} WIB`, 'info');
+      setBotSpeech(`Batas waktu telat sekarang diatur ke pukul ${lateThreshold} WIB.`);
+    });
+
+    // Tombol R (Logo): Reset semua filter & scroll ke atas
+    document.getElementById('logoResetBtn').addEventListener('click', () => {
+      searchInput.value = '';
+      dateFilter.value = '';
+      statusFilter = 'all';
+      document.querySelectorAll('.filter-pill').forEach(b => {
+        b.classList.toggle('active', b.dataset.filter === 'all');
+      });
+      applyFilter();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showFeedback('Semua filter direset & tampilan kembali ke awal.', 'info');
+      setBotSpeech('Tampilan sudah di-reset ke semua data.');
+    });
+
+    // Tombol RF: Buka / Tutup Modal Status Sistem
+    function updateModalInfo() {
+      document.getElementById('modalStatus').textContent = statusText.textContent.replace('● ', '');
+      document.getElementById('modalTotalData').textContent = `${allRecords.length} baris`;
+      document.getElementById('modalLateLimit').textContent = `${lateThreshold} WIB`;
+      document.getElementById('modalLastSync').textContent = `${lastUpdate.textContent} WIB`;
+
+      const unlocked = isAdminUnlocked();
+      const adminStatusEl = document.getElementById('modalAdminStatus');
+      const lockBtn = document.getElementById('modalLockAdminBtn');
+      adminStatusEl.textContent = unlocked ? 'Terbuka (Admin)' : 'Terkunci (PIN)';
+      adminStatusEl.style.color = unlocked ? 'var(--emerald-bright)' : 'var(--amber)';
+      lockBtn.style.display = unlocked ? 'block' : 'none';
+    }
+
+    document.getElementById('modalLockAdminBtn').addEventListener('click', () => {
+      sessionStorage.removeItem('rfid-admin-unlocked');
+      updateModalInfo();
+      showFeedback('Akses admin dikunci kembali.', 'info');
+    });
+
+    document.getElementById('systemInfoBtn').addEventListener('click', () => {
+      updateModalInfo();
+      systemModal.classList.add('open');
+    });
+    document.getElementById('closeSystemModal').addEventListener('click', () => {
+      systemModal.classList.remove('open');
+    });
+    systemModal.addEventListener('click', (e) => {
+      if (e.target === systemModal) systemModal.classList.remove('open');
+    });
+    document.getElementById('modalSyncNowBtn').addEventListener('click', async () => {
+      await loadData();
+      updateModalInfo();
+      showFeedback('Data berhasil disinkronkan!', 'success');
+    });
+    document.getElementById('modalJumpLateBtn').addEventListener('click', () => {
+      systemModal.classList.remove('open');
+      document.getElementById('tablePanel').scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => lateThresholdInput.focus(), 450);
+    });
+
+    // Theme Toggle (Dark / Light Mode)
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIconSun = document.getElementById('themeIconSun');
+    const themeIconMoon = document.getElementById('themeIconMoon');
+
+    function applyTheme(mode) {
+      const isLight = mode === 'light';
+      document.body.classList.toggle('light-mode', isLight);
+      themeIconSun.style.display = isLight ? 'none' : 'block';
+      themeIconMoon.style.display = isLight ? 'block' : 'none';
+      localStorage.setItem('rfid-theme', mode);
+    }
+
+    const savedTheme = localStorage.getItem('rfid-theme') || 'dark';
+    applyTheme(savedTheme);
+
+    themeToggleBtn.addEventListener('click', () => {
+      const next = document.body.classList.contains('light-mode') ? 'dark' : 'light';
+      applyTheme(next);
+    });
+
+    // Keyboard shortcut Ctrl+K untuk search
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInput.focus();
+      }
+      if (e.key === 'Escape') systemModal.classList.remove('open');
+    });
+
+    function getTimeGreeting() {
+      const h = new Date().getHours();
+      if (h < 11) return 'Selamat pagi!';
+      if (h < 15) return 'Selamat siang!';
+      if (h < 18) return 'Selamat sore!';
+      return 'Selamat malam!';
+    }
+    const botLines = [
+      () => `${getTimeGreeting()} Sistem aktif dan siap memantau absensi secara real-time.`,
+      () => `Batas keterlambatan saat ini pukul ${lateThreshold} WIB. Klik ikon RF untuk info lengkap.`,
+      () => 'Klik logo R hijau di kiri atas kapan saja untuk mereset semua filter.',
+      () => 'Tombol hapus sudah dilindungi PIN Admin agar aman saat dibagikan.'
+    ];
+    let botIdx = 0;
+    function setBotSpeech(text) { botMessageEl.textContent = text; }
+    setBotSpeech(botLines[0]());
+    document.getElementById('botBanner').addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      botIdx = (botIdx + 1) % botLines.length;
+      setBotSpeech(botLines[botIdx]());
+    });
+
+    // Jam & Tanggal Lengkap
+    function updateClock() {
+      const now = new Date();
+      const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+      const tgl = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      liveClock.textContent = `${tgl} • ${jam} WIB`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function showFeedback(msg, type = 'info') {
+      feedbackBox.textContent = msg;
+      feedbackBox.className = `feedback show ${type}`;
+      setTimeout(() => feedbackBox.classList.remove('show'), 3200);
+    }
+
+    function updateTimestamp() {
+      lastUpdate.textContent = new Date().toLocaleTimeString('id-ID', { hour12: false });
+    }
+
+    function extractHour(jamStr) {
+      if (!jamStr) return null;
+      const match = String(jamStr).match(/(\d{1,2})[:.]\d{2}/);
+      if (!match) return null;
+      const h = parseInt(match[1], 10);
+      return (h >= 0 && h <= 23) ? h : null;
+    }
+
+    function getDynamicHours(records, maxBars = 7) {
+      const hoursFound = records.map(r => extractHour(r.jam)).filter(h => h !== null);
+      if (hoursFound.length === 0) return ['07', '08', '09', '10', '11', '12', '13'];
+      const minH = Math.min(...hoursFound);
+      const maxH = Math.max(...hoursFound);
+      let start = Math.max(0, minH - 1);
+      let end = Math.min(23, maxH + 1);
+      while ((end - start + 1) < Math.min(maxBars, 7)) {
+        if (end < 23) end++;
+        else if (start > 0) start--;
+        else break;
+      }
+      const list = [];
+      for (let h = start; h <= end; h++) list.push(String(h).padStart(2, '0'));
+      return list.slice(-maxBars);
+    }
+
+    function tentukanStatus(jamStr) {
+      if (!jamStr || jamStr === '-') return 'Hadir';
+      const match = String(jamStr).match(/(\d{1,2})[:.](\d{2})/);
+      const [hLimit, mLimit] = String(lateThreshold || '08:00').split(':').map(n => parseInt(n, 10));
+      if (!match || isNaN(hLimit)) return 'Hadir';
+      const hScan = parseInt(match[1], 10);
+      const mScan = parseInt(match[2], 10);
+      const scanTotal = (hScan * 60) + (isNaN(mScan) ? 0 : mScan);
+      const limitTotal = (hLimit * 60) + (isNaN(mLimit) ? 0 : mLimit);
+      return scanTotal > limitTotal ? 'Terlambat' : 'Hadir';
+    }
+
+    function normalizeRecord(item, index) {
+      if (Array.isArray(item)) {
+        const rawTime = String(item[0] || '');
+        const tgl = rawTime.includes('T') ? rawTime.split('T')[0] : rawTime.split(' ')[0] || '';
+        const jam = rawTime.includes('T') ? rawTime.split('T')[1].slice(0, 8) : (rawTime.split(' ')[1] || '07:00:00');
+        return {
+          row: index + 2,
+          nama: item[1] || '-',
+          nim: String(item[2] || '-'),
+          angkatan: String(item[3] || '-'),
+          prodi: item[4] || '-',
+          jk: item[5] || '-',
+          tanggal: tgl,
+          jam: jam,
+          status: tentukanStatus(jam)
+        };
+      }
+      const jamVal = item.jam || item.time || item.waktu || '07:00:00';
+      return {
+        row: item.row || (index + 2),
+        nama: item.nama || item.Nama || '-',
+        nim: String(item.nim || item.NIM || item.id || '-'),
+        angkatan: String(item.angkatan || item.Angkatan || '-'),
+        prodi: item.prodi || item.program_studi || item['Program Studi'] || '-',
+        jk: item.jk || item.jenis_kelamin || item['Jenis Kelamin'] || '-',
+        tanggal: item.tanggal || item.Tanggal || item.date || '',
+        jam: String(jamVal),
+        status: tentukanStatus(jamVal)
+      };
+    }
+
+    document.querySelectorAll('.filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        statusFilter = btn.dataset.filter;
+        applyFilter();
+      });
+    });
+
+    function renderSummary(records) {
+      const total = records.length;
+      const tepat = records.filter(r => r.status === 'Hadir').length;
+      const terlambat = records.filter(r => r.status === 'Terlambat').length;
+      const pct = total > 0 ? Math.round((tepat / total) * 100) : 0;
+
+      document.getElementById('totalHadir').textContent = total;
+      document.getElementById('totalTepat').textContent = tepat;
+      document.getElementById('totalTerlambat').textContent = terlambat;
+      document.getElementById('pctTepat').textContent = `↑ ${pct}% Tepat Waktu`;
+    }
+
+    // Grafik Area dengan label angka, garis grid, dan tooltip interaktif
+    function renderAreaChart(records) {
+      const hours = getDynamicHours(records, 7);
+      const stats = hours.map(h => {
+        const target = parseInt(h, 10);
+        const list = records.filter(r => extractHour(r.jam) === target);
+        return {
+          h,
+          total: list.length,
+          hadir: list.filter(r => r.status === 'Hadir').length,
+          telat: list.filter(r => r.status === 'Terlambat').length
+        };
+      });
+
+      const maxVal = Math.max(...stats.map(s => s.total), 1);
+      const W = 600, H = 148, padX = 24, padTop = 28, padBottom = 18;
+      const plotH = H - padTop - padBottom;
+      const stepX = hours.length > 1 ? (W - padX * 2) / (hours.length - 1) : 0;
+
+      const pts = stats.map((s, i) => ({
+        ...s,
+        x: padX + i * stepX,
+        y: padTop + plotH - (s.total / maxVal) * plotH
+      }));
+
+      const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+      const areaPath = `${linePath} L ${pts[pts.length - 1].x} ${H - padBottom} L ${pts[0].x} ${H - padBottom} Z`;
+
+      // Garis bantu horizontal (0%, 50%, 100%)
+      const gridLines = [0, 0.5, 1].map(f => {
+        const gy = padTop + plotH - f * plotH;
+        return `<line x1="${padX}" y1="${gy}" x2="${W - padX}" y2="${gy}" stroke="var(--grid-line)" stroke-dasharray="4 4"/>`;
+      }).join('');
+
+      areaChartBox.innerHTML = `
+        <div class="chart-tooltip" id="areaTooltip"></div>
+        <svg class="area-chart-svg" viewBox="0 0 ${W} ${H + 16}" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="amberAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f97316" stop-opacity="0.58"/>
+              <stop offset="100%" stop-color="#f97316" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          ${gridLines}
+          <path d="${areaPath}" fill="url(#amberAreaGrad)"/>
+          <path d="${linePath}" fill="none" stroke="#fb923c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+          ${pts.map((p, idx) => `
+            <text x="${p.x}" y="${p.y - 10}" text-anchor="middle" fill="${p.total > 0 ? 'var(--text)' : 'var(--chart-label)'}" font-size="11" font-weight="700">${p.total}</text>
+            <circle class="chart-point" data-idx="${idx}" cx="${p.x}" cy="${p.y}" r="${p.total > 0 ? 5 : 3}" fill="${p.total === maxVal && maxVal > 0 ? '#ffffff' : '#fb923c'}" stroke="#ea580c" stroke-width="1.8"/>
+            <text x="${p.x}" y="${H + 8}" text-anchor="middle" fill="var(--chart-label)" font-size="11">${p.h}:00</text>
+          `).join('')}
+        </svg>
+      `;
+
+      const tooltip = document.getElementById('areaTooltip');
+      areaChartBox.querySelectorAll('.chart-point').forEach(dot => {
+        dot.addEventListener('mouseenter', () => {
+          const p = pts[parseInt(dot.dataset.idx, 10)];
+          const leftPct = (p.x / W) * 100;
+          const topPct = (p.y / (H + 16)) * 100;
+          tooltip.innerHTML = `<strong>${p.h}:00 WIB</strong> — ${p.total} scan<br><span style="color:#34d399">● ${p.hadir} Tepat</span> &nbsp; <span style="color:#fbbf24">● ${p.telat} Telat</span>`;
+          tooltip.style.left = `${leftPct}%`;
+          tooltip.style.top = `${topPct}%`;
+          tooltip.classList.add('show');
+        });
+        dot.addEventListener('mouseleave', () => tooltip.classList.remove('show'));
+        dot.addEventListener('click', () => {
+          document.getElementById('tablePanel').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+    }
+
+    function renderBarChart(records) {
+      const hours = getDynamicHours(records, 6);
+      const counts = hours.map(h => {
+        const target = parseInt(h, 10);
+        return records.filter(r => extractHour(r.jam) === target).length;
+      });
+      const maxVal = Math.max(...counts, 1);
+      const peakIdx = counts.indexOf(Math.max(...counts));
+      document.getElementById('peakHourLabel').textContent = Math.max(...counts) > 0 ? `${hours[peakIdx]}:00` : '--:00';
+      if (barRangeBadge) {
+        barRangeBadge.textContent = `${hours[0]}–${hours[hours.length - 1]} WIB`;
+      }
+
+      chartBox.innerHTML = hours.map((h, i) => {
+        const isPeak = counts[i] === Math.max(...counts) && counts[i] > 0;
+        const pct = counts[i] > 0 ? Math.max(18, Math.round((counts[i] / maxVal) * 85)) : 10;
+        return `
+          <div class="m-bar-col">
+            <span class="m-bar-val">${counts[i]}</span>
+            <div class="m-bar ${isPeak ? 'peak' : ''}" style="height: ${pct}%" title="${counts[i]} scan pada ${h}:00 WIB"></div>
+            <span class="m-bar-lbl">${h}:00</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCardAndRecent(records) {
+      const latest = records.slice(-1)[0];
+      if (!latest) {
+        holoCards.innerHTML = `
+          <div class="stack-back-1"></div>
+          <div class="stack-back-2"></div>
+          <div class="rfid-front-card">
+            <div class="card-top-row"><span>RFID-RC522</span><div class="card-chip"></div></div>
+            <div class="card-bottom-row">
+              <div>
+                <div class="card-name">Menunggu Scan...</div>
+                <div class="card-nim">Siap membaca kartu</div>
+              </div>
+              <span class="status-chip">Standby</span>
+            </div>
+          </div>`;
+      } else {
+        const isLate = latest.status === 'Terlambat';
+        holoCards.innerHTML = `
+          <div class="stack-back-1"></div>
+          <div class="stack-back-2"></div>
+          <div class="rfid-front-card">
+            <div class="card-top-row"><span>${latest.prodi}</span><div class="card-chip"></div></div>
+            <div class="card-bottom-row">
+              <div>
+                <div class="card-name">${latest.nama}</div>
+                <div class="card-nim">${latest.nim} • ${latest.jam} WIB</div>
+              </div>
+              <span class="status-chip ${isLate ? 'late' : ''}">${latest.status}</span>
+            </div>
+          </div>`;
+      }
+
+      const recents = records.slice(-3).reverse();
+      if (recents.length === 0) {
+        recentList.innerHTML = '<div style="font-size:0.78rem;color:var(--muted);text-align:center;padding:10px;">Belum ada scan terbaru.</div>';
+        return;
+      }
+      recentList.innerHTML = recents.map(r => {
+        const initials = r.nama.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase() || 'ID';
+        const isLate = r.status === 'Terlambat';
+        return `
+          <div class="recent-item">
+            <div class="recent-left">
+              <div class="recent-ava">${initials}</div>
+              <div class="recent-info">
+                <strong>${r.nama}</strong>
+                <span>${r.nim} • ${r.tanggal || 'Hari ini'}</span>
+              </div>
+            </div>
+            <span class="recent-time ${isLate ? 'late' : ''}">${r.jam}</span>
+          </div>`;
+      }).join('');
+    }
+
+    function renderTable(records) {
+      if (records.length === 0) {
+        attendanceBody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px;">Tidak ada data absensi.</td></tr>';
+        return;
+      }
+      attendanceBody.innerHTML = records.map((item, idx) => {
+        const realIndex = allRecords.indexOf(item);
+        const isLate = item.status.toLowerCase() === 'terlambat';
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${item.nama}</strong></td>
+            <td><span class="uid-tag">${item.nim}</span></td>
+            <td>${item.angkatan}</td>
+            <td>${item.prodi}</td>
+            <td>${item.jk}</td>
+            <td>${item.jam}</td>
+            <td><span class="pill ${isLate ? 'pill-terlambat' : 'pill-hadir'}">${item.status}</span></td>
+            <td><button class="btn-del" onclick="deleteRecord(${realIndex}, this)">🔒 Hapus</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function deleteRecord(index, btnEl) {
+      const target = allRecords[index];
+      if (!target) return;
+      if (!verifyAdminPin()) return;
+      if (!confirm(`Yakin ingin menghapus permanen "${target.nama}"?`)) return;
+
+      isBusy = true;
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = '...';
+      }
+
+      try {
+        const res = await fetch(`${API_URL}?action=delete_row&row=${encodeURIComponent(target.row)}`);
+        const result = await res.json();
+        if (result.status === 'success') {
+          allRecords.splice(index, 1);
+          applyFilter();
+          updateTimestamp();
+          showFeedback(`"${target.nama}" berhasil dihapus!`, 'success');
+          setBotSpeech(`Data ${target.nama} sudah terhapus.`);
+          isBusy = false;
+          await loadData();
+        } else {
+          throw new Error(result.message || 'Gagal menghapus');
+        }
+      } catch (err) {
+        showFeedback('Gagal menghapus data.', 'error');
+        setBotSpeech('Waduh, gagal menghapus data. Coba lagi nanti ya.');
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = '🔒 Hapus';
+        }
+      } finally {
+        isBusy = false;
+      }
+    }
+
+    async function clearAllRecords() {
+      if (allRecords.length === 0) return showFeedback('Data sudah kosong.', 'info');
+      if (!verifyAdminPin()) return;
+      if (!confirm('PERINGATAN: Ini akan menghapus SEMUA data absensi secara permanen. Lanjutkan?')) return;
+
+      isBusy = true;
+      try {
+        const res = await fetch(`${API_URL}?action=clear_all`);
+        const result = await res.json();
+        if (result.status === 'success') {
+          allRecords = [];
+          applyFilter();
+          updateTimestamp();
+          showFeedback('Semua data berhasil dihapus!', 'success');
+          setBotSpeech('Semua data absensi sudah bersih.');
+        } else {
+          throw new Error(result.message || 'Gagal mengosongkan data');
+        }
+      } catch (err) {
+        showFeedback('Gagal menghapus semua data.', 'error');
+        setBotSpeech('Gagal menghapus semua data. Coba lagi nanti ya.');
+      } finally {
+        isBusy = false;
+      }
+    }
+
+    function applyFilter() {
+      const q = searchInput.value.toLowerCase().trim();
+      const d = dateFilter.value;
+      const filtered = allRecords.filter(r => {
+        const matchQ =
+          r.nama.toLowerCase().includes(q) ||
+          r.nim.toLowerCase().includes(q) ||
+          r.angkatan.toLowerCase().includes(q) ||
+          r.prodi.toLowerCase().includes(q);
+        const matchD = !d || r.tanggal === d;
+        const matchS = statusFilter === 'all' || r.status === statusFilter;
+        return matchQ && matchD && matchS;
+      });
+      renderSummary(filtered);
+      renderAreaChart(filtered);
+      renderBarChart(filtered);
+      renderCardAndRecent(filtered);
+      renderTable(filtered);
+    }
+
+    async function loadData() {
+      if (isBusy) return;
+      try {
+        const res = await fetch(API_URL);
+        if (!res.ok) throw new Error('Network error');
+        const json = await res.json();
+        const rows = Array.isArray(json) ? json : (json.data || []);
+        allRecords = rows.map(normalizeRecord);
+        statusText.textContent = '● ONLINE';
+        statusText.classList.remove('offline');
+        applyFilter();
+        updateTimestamp();
+        if (systemModal.classList.contains('open')) updateModalInfo();
+      } catch (e) {
+        statusText.textContent = '● OFFLINE';
+        statusText.classList.add('offline');
+      }
+    }
+
+    function exportCSV() {
+      if (allRecords.length === 0) return showFeedback('Tidak ada data untuk diekspor.', 'error');
+      const header = ['Nama', 'NIM', 'Angkatan', 'Program Studi', 'Jenis Kelamin', 'Tanggal', 'Jam', 'Status'];
+      const rows = allRecords.map(r => [r.nama, r.nim, r.angkatan, r.prodi, r.jk, r.tanggal, r.jam, r.status]);
+      const csv = [header, ...rows].map(row => row.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `absensi-rfid-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setBotSpeech('File CSV sudah berhasil diunduh!');
+      showFeedback('File CSV diunduh.', 'success');
+    }
+
+    searchInput.addEventListener('input', applyFilter);
+    dateFilter.addEventListener('change', applyFilter);
+    document.getElementById('topRefreshBtn').addEventListener('click', loadData);
+    document.getElementById('rightRefreshBtn').addEventListener('click', loadData);
+    document.getElementById('sideRefreshBtn').addEventListener('click', loadData);
+    document.getElementById('exportBtn').addEventListener('click', exportCSV);
+    document.getElementById('heroExportBtn').addEventListener('click', exportCSV);
+    document.getElementById('sideExportBtn').addEventListener('click', exportCSV);
+    document.getElementById('clearAllBtn').addEventListener('click', clearAllRecords);
+    document.getElementById('tableClearBtn').addEventListener('click', clearAllRecords);
+
+    loadData();
+    setInterval(loadData, 3000);
+  </script>
+</body>
+</html>
