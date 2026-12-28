@@ -21,6 +21,8 @@
       --amber: #f97316;
       --amber-deep: #c2410c;
       --amber-glow: rgba(249, 115, 22, 0.32);
+      --nav-active-bg: linear-gradient(135deg, #f97316, #ea580c);
+      --nav-active-shadow: 0 8px 20px rgba(249, 115, 22, 0.45);
       --emerald: #10b981;
       --emerald-bright: #34d399;
       --danger: #ef4444;
@@ -64,6 +66,8 @@
       --text: #1c1917;
       --text-secondary: #44403c;
       --muted: #78716c;
+      --nav-active-bg: linear-gradient(135deg, #ea580c, #c2410c);
+      --nav-active-shadow: 0 6px 16px rgba(234, 88, 12, 0.32);
       --emerald-bright: #059669;
       --shadow-shell: 0 24px 60px rgba(28, 25, 23, 0.1);
       --body-grad-1: rgba(249, 115, 22, 0.14);
@@ -117,31 +121,55 @@
       display: grid;
       grid-template-columns: 74px 1fr;
       min-height: calc(100vh - 36px);
-      overflow: hidden;
+      overflow: clip;
       box-shadow: var(--shadow-shell);
       transition: background 0.25s ease, border-color 0.25s ease;
     }
 
-    /* Left Sidebar */
+    /* Left Sidebar (Sticky) */
     .sidebar {
+      position: sticky;
+      top: 18px;
+      height: calc(100vh - 36px);
+      align-self: start;
       border-right: 1px solid var(--border);
+      border-radius: 28px 0 0 28px;
       padding: 20px 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
       background: var(--bg-sidebar);
+      z-index: 20;
       transition: background 0.25s ease, border-color 0.25s ease;
     }
 
     .side-top, .side-bottom {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 14px;
     }
 
+    /* Sliding Orange Indicator */
+    .nav-indicator {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--nav-active-bg);
+      box-shadow: var(--nav-active-shadow);
+      transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1), background 0.25s ease, box-shadow 0.25s ease;
+      z-index: 0;
+      pointer-events: none;
+    }
+
     .logo-mark {
+      position: relative;
+      z-index: 1;
       width: 42px;
       height: 42px;
       border-radius: 14px;
@@ -163,6 +191,8 @@
     }
 
     .nav-btn {
+      position: relative;
+      z-index: 1;
       width: 42px;
       height: 42px;
       border-radius: 12px;
@@ -173,7 +203,7 @@
       place-items: center;
       font-size: 1.1rem;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: color 0.25s ease, background 0.2s ease;
     }
 
     .nav-btn:hover {
@@ -182,9 +212,9 @@
     }
 
     .nav-btn.active {
-      background: linear-gradient(135deg, #f97316, #ea580c);
+      background: transparent;
       color: #fff;
-      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.45);
+      box-shadow: none;
     }
 
     /* Main Content Area */
@@ -1009,9 +1039,13 @@
         border-radius: 20px;
       }
       .sidebar {
+        position: sticky;
+        top: 10px;
+        height: auto;
         flex-direction: row;
         border-right: none;
         border-bottom: 1px solid var(--border);
+        border-radius: 20px 20px 0 0;
         padding: 10px 14px;
       }
       .side-top, .side-bottom { flex-direction: row; gap: 8px; }
@@ -1042,6 +1076,9 @@
       <div class="side-top">
         <!-- Tombol R: Reset Filter & Kembali ke Atas -->
         <button class="logo-mark" id="logoResetBtn" title="Reset semua filter & kembali ke atas">R</button>
+
+        <!-- Sliding Orange Indicator -->
+        <div class="nav-indicator" id="navIndicator"></div>
 
         <!-- Overview / Home -->
         <button class="nav-btn active" title="Overview" onclick="window.scrollTo({top:0,behavior:'smooth'})">
@@ -1315,6 +1352,27 @@
     const botMessageEl = document.getElementById('botMessage');
     const systemModal = document.getElementById('systemModal');
 
+    // --- Sliding Nav Indicator ---
+    const navIndicator = document.getElementById('navIndicator');
+    const navButtons = document.querySelectorAll('.side-top .nav-btn');
+
+    function moveNavIndicator(activeBtn) {
+      if (!activeBtn || !navIndicator) return;
+      navIndicator.style.transform = `translate(${activeBtn.offsetLeft}px, ${activeBtn.offsetTop}px)`;
+    }
+
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        navButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        moveNavIndicator(btn);
+      });
+    });
+
+    window.addEventListener('load', () => moveNavIndicator(document.querySelector('.side-top .nav-btn.active')));
+    window.addEventListener('resize', () => moveNavIndicator(document.querySelector('.side-top .nav-btn.active')));
+    moveNavIndicator(document.querySelector('.side-top .nav-btn.active'));
+
     // Verifikasi PIN Admin (aktif selama tab browser belum ditutup)
     function isAdminUnlocked() {
       return sessionStorage.getItem('rfid-admin-unlocked') === 'true';
@@ -1359,6 +1417,10 @@
       document.querySelectorAll('.filter-pill').forEach(b => {
         b.classList.toggle('active', b.dataset.filter === 'all');
       });
+      // Reset indikator sidebar ke Home
+      navButtons.forEach((b, i) => b.classList.toggle('active', i === 0));
+      moveNavIndicator(navButtons[0]);
+
       applyFilter();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       showFeedback('Semua filter direset & tampilan kembali ke awal.', 'info');
@@ -1482,7 +1544,6 @@
         });
         return jamStr ? `${tanggalFormatted} • ${jamStr}` : tanggalFormatted;
       }
-      // Fallback jika format string tidak dikenali oleh Date
       const cleanTgl = String(tglStr).replace(/\s*GMT[+-]\d{4}.*/i, '').trim();
       return jamStr && !cleanTgl.includes(jamStr) ? `${cleanTgl} • ${jamStr}` : cleanTgl;
     }
@@ -1614,7 +1675,6 @@
       const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
       const areaPath = `${linePath} L ${pts[pts.length - 1].x} ${H - padBottom} L ${pts[0].x} ${H - padBottom} Z`;
 
-      // Garis bantu horizontal (0%, 50%, 100%)
       const gridLines = [0, 0.5, 1].map(f => {
         const gy = padTop + plotH - f * plotH;
         return `<line x1="${padX}" y1="${gy}" x2="${W - padX}" y2="${gy}" stroke="var(--grid-line)" stroke-dasharray="4 4"/>`;
