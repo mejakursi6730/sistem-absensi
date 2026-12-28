@@ -1837,6 +1837,20 @@
       return jamStr && !cleanTgl.includes(jamStr) ? `${cleanTgl} • ${jamStr}` : cleanTgl;
     }
 
+    function formatTanggalExport(tglStr) {
+      if (!tglStr) return '-';
+      const parsed = new Date(tglStr);
+      if (!isNaN(parsed.getTime())) {
+        return parsed.toLocaleDateString('id-ID', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+      }
+      return String(tglStr).replace(/\s*GMT[+-]\d{4}.*/i, '').trim() || '-';
+    }
+
     function showFeedback(msg, type = 'info') {
       feedbackBox.textContent = msg;
       feedbackBox.className = `feedback show ${type}`;
@@ -2240,7 +2254,16 @@
       const data = getExportDataset();
       if (data.length === 0) return showFeedback('Tidak ada data untuk diekspor.', 'error');
       const header = ['Nama', 'NIM', 'Angkatan', 'Program Studi', 'Jenis Kelamin', 'Tanggal', 'Jam', 'Status'];
-      const rows = data.map(r => [r.nama, r.nim, r.angkatan, r.prodi, r.jk, r.tanggal, r.jam, r.status]);
+      const rows = data.map(r => [
+        r.nama,
+        r.nim,
+        r.angkatan,
+        r.prodi,
+        r.jk,
+        formatTanggalExport(r.tanggal),
+        r.jam,
+        r.status
+      ]);
       const csv = [header, ...rows].map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -2267,7 +2290,7 @@
         'Angkatan': r.angkatan,
         'Program Studi': r.prodi,
         'Jenis Kelamin': r.jk,
-        'Tanggal': r.tanggal,
+        'Tanggal': formatTanggalExport(r.tanggal),
         'Jam': r.jam,
         'Status': r.status
       }));
@@ -2298,7 +2321,7 @@
 
       const head = [['No', 'Nama', 'NIM', 'Angkatan', 'Program Studi', 'Jenis Kelamin', 'Tanggal', 'Jam', 'Status']];
       const body = data.map((r, i) => [
-        i + 1, r.nama, r.nim, r.angkatan, r.prodi, r.jk, r.tanggal || '-', r.jam, r.status
+        i + 1, r.nama, r.nim, r.angkatan, r.prodi, r.jk, formatTanggalExport(r.tanggal), r.jam, r.status
       ]);
 
       doc.autoTable({
@@ -2324,7 +2347,14 @@
         total: data.length,
         late_threshold: lateThreshold,
         data: data.map(({ nama, nim, angkatan, prodi, jk, tanggal, jam, status }) => ({
-          nama, nim, angkatan, prodi, jk, tanggal, jam, status
+          nama,
+          nim,
+          angkatan,
+          prodi,
+          jk,
+          tanggal: formatTanggalExport(tanggal),
+          jam,
+          status
         }))
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
