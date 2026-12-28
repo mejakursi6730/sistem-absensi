@@ -92,6 +92,10 @@
       --tooltip-bg: rgba(28, 25, 23, 0.94);
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -362,6 +366,17 @@
       border-radius: var(--radius-xl);
       padding: 20px;
       transition: background 0.25s ease, border-color 0.25s ease;
+      scroll-margin-top: 24px;
+    }
+
+    /* Highlight subtle flash saat dituju dari sidebar */
+    @keyframes panelFocus {
+      0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
+      35% { box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.55), 0 12px 32px rgba(249, 115, 22, 0.16); }
+      100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
+    }
+    .panel-focus {
+      animation: panelFocus 1.1s ease;
     }
 
     /* Top Area Chart Card */
@@ -1081,7 +1096,7 @@
         <div class="nav-indicator" id="navIndicator"></div>
 
         <!-- Overview / Home -->
-        <button class="nav-btn active" title="Overview" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+        <button class="nav-btn active" title="Overview" data-target="top">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 10.5L12 3l9 7.5" />
             <path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10" />
@@ -1089,7 +1104,7 @@
         </button>
 
         <!-- Grafik / Analytics -->
-        <button class="nav-btn" title="Grafik" onclick="document.getElementById('chartPanel').scrollIntoView({behavior:'smooth'})">
+        <button class="nav-btn" title="Grafik" data-target="chartPanel">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="20" x2="18" y2="10" />
             <line x1="12" y1="20" x2="12" y2="4" />
@@ -1098,7 +1113,7 @@
         </button>
 
         <!-- Riwayat / Table -->
-        <button class="nav-btn" title="Riwayat" onclick="document.getElementById('tablePanel').scrollIntoView({behavior:'smooth'})">
+        <button class="nav-btn" title="Riwayat" data-target="tablePanel">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
             <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
@@ -1248,7 +1263,7 @@
 
           <div class="recent-head">
             <h4>Absen Terbaru</h4>
-            <button onclick="document.getElementById('tablePanel').scrollIntoView({behavior:'smooth'})">Lihat Semua</button>
+            <button id="seeAllBtn">Lihat Semua</button>
           </div>
 
           <div class="recent-list" id="recentList"></div>
@@ -1352,6 +1367,45 @@
     const botMessageEl = document.getElementById('botMessage');
     const systemModal = document.getElementById('systemModal');
 
+    // --- Smooth Scroll Helper (Halus dengan easing cubic-out) ---
+    let scrollAnimId = null;
+    function smoothScrollToY(targetY, duration = 650) {
+      if (scrollAnimId) cancelAnimationFrame(scrollAnimId);
+      const startY = window.pageYOffset;
+      const distance = targetY - startY;
+      if (Math.abs(distance) < 2) return;
+      let startTime = null;
+
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      function step(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const elapsed = timestamp - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        window.scrollTo(0, startY + distance * easeOutCubic(progress));
+        if (progress < 1) {
+          scrollAnimId = requestAnimationFrame(step);
+        } else {
+          scrollAnimId = null;
+        }
+      }
+      scrollAnimId = requestAnimationFrame(step);
+    }
+
+    function smoothScrollToElement(el, offset = 24) {
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const targetY = Math.max(0, rect.top + window.pageYOffset - offset);
+      smoothScrollToY(targetY, 650);
+
+      // Efek highlight halus pada panel yang dituju
+      el.classList.remove('panel-focus');
+      void el.offsetWidth;
+      el.classList.add('panel-focus');
+    }
+
     // --- Sliding Nav Indicator ---
     const navIndicator = document.getElementById('navIndicator');
     const navButtons = document.querySelectorAll('.side-top .nav-btn');
@@ -1366,7 +1420,24 @@
         navButtons.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         moveNavIndicator(btn);
+
+        const target = btn.dataset.target;
+        if (target === 'top') {
+          smoothScrollToY(0, 650);
+        } else if (target) {
+          smoothScrollToElement(document.getElementById(target));
+        }
       });
+    });
+
+    document.getElementById('seeAllBtn').addEventListener('click', () => {
+      const tableBtn = document.querySelector('.side-top .nav-btn[data-target="tablePanel"]');
+      if (tableBtn) {
+        navButtons.forEach(b => b.classList.remove('active'));
+        tableBtn.classList.add('active');
+        moveNavIndicator(tableBtn);
+      }
+      smoothScrollToElement(document.getElementById('tablePanel'));
     });
 
     window.addEventListener('load', () => moveNavIndicator(document.querySelector('.side-top .nav-btn.active')));
@@ -1409,7 +1480,7 @@
       setBotSpeech(`Batas waktu telat sekarang diatur ke pukul ${lateThreshold} WIB.`);
     });
 
-    // Tombol R (Logo): Reset semua filter & scroll ke atas
+    // Tombol R (Logo): Reset semua filter & scroll halus ke atas
     document.getElementById('logoResetBtn').addEventListener('click', () => {
       searchInput.value = '';
       dateFilter.value = '';
@@ -1417,12 +1488,11 @@
       document.querySelectorAll('.filter-pill').forEach(b => {
         b.classList.toggle('active', b.dataset.filter === 'all');
       });
-      // Reset indikator sidebar ke Home
       navButtons.forEach((b, i) => b.classList.toggle('active', i === 0));
       moveNavIndicator(navButtons[0]);
 
       applyFilter();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      smoothScrollToY(0, 650);
       showFeedback('Semua filter direset & tampilan kembali ke awal.', 'info');
       setBotSpeech('Tampilan sudah di-reset ke semua data.');
     });
@@ -1465,8 +1535,8 @@
     });
     document.getElementById('modalJumpLateBtn').addEventListener('click', () => {
       systemModal.classList.remove('open');
-      document.getElementById('tablePanel').scrollIntoView({ behavior: 'smooth' });
-      setTimeout(() => lateThresholdInput.focus(), 450);
+      smoothScrollToElement(document.getElementById('tablePanel'));
+      setTimeout(() => lateThresholdInput.focus(), 680);
     });
 
     // Theme Toggle (Dark / Light Mode)
@@ -1713,7 +1783,7 @@
         });
         dot.addEventListener('mouseleave', () => tooltip.classList.remove('show'));
         dot.addEventListener('click', () => {
-          document.getElementById('tablePanel').scrollIntoView({ behavior: 'smooth' });
+          smoothScrollToElement(document.getElementById('tablePanel'));
         });
       });
     }
