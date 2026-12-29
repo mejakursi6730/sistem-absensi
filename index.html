@@ -260,7 +260,7 @@
       min-width: 0;
     }
 
-    /* Top Header (Ditukar: Judul & Kontrol di Kiri, Search di Kanan) */
+    /* Top Header */
     .topbar {
       display: flex;
       align-items: center;
@@ -420,7 +420,6 @@
       scroll-margin-top: 24px;
     }
 
-    /* Highlight subtle flash saat dituju dari sidebar */
     @keyframes panelFocus {
       0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
       35% { box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.55), 0 12px 32px rgba(249, 115, 22, 0.16); }
@@ -559,7 +558,6 @@
       gap: 18px;
     }
 
-    /* Warm Orange Promo / Bot Card */
     .orange-bot-card {
       background:
         radial-gradient(circle at 85% 20%, rgba(253, 186, 116, 0.45), transparent 48%),
@@ -638,7 +636,6 @@
     .bar-head .sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
     .bar-head .sub strong { color: var(--emerald-bright); }
 
-    /* Kontrol Rentang Jam */
     .hour-range-control {
       display: flex;
       align-items: center;
@@ -730,7 +727,7 @@
       white-space: nowrap;
     }
 
-    /* Right Column (Glowing Amber Panel) */
+    /* Right Column */
     .right-col {
       background: var(--right-col-bg);
       border: 1px solid var(--right-col-border);
@@ -750,7 +747,6 @@
 
     .right-head h3 { font-size: 0.96rem; font-weight: 700; }
 
-    /* Stacked RFID Card Visual */
     .card-stack {
       position: relative;
       height: 178px;
@@ -837,7 +833,6 @@
       color: #d97706;
     }
 
-    /* Quick Action Pair Buttons */
     .quick-pair {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -868,7 +863,6 @@
 
     .btn-dark-pill:hover, .btn-amber-pill:hover { transform: translateY(-2px); }
 
-    /* Recent Scans List */
     .recent-head {
       display: flex;
       justify-content: space-between;
@@ -1175,6 +1169,10 @@
       font-weight: 400;
       color: var(--muted);
     }
+    .pin-input-wrap input.pin-masked {
+      -webkit-text-security: disc;
+      text-security: disc;
+    }
     .pin-eye-btn {
       border: none;
       background: transparent;
@@ -1350,10 +1348,9 @@
 
     <!-- Main Dashboard -->
     <main class="main-area">
-      <!-- Topbar (Kiri: Judul Dashboard, Status & Pengaturan, Jam, Tema | Kanan: Search) -->
+      <!-- Topbar -->
       <header class="topbar">
         <div class="topbar-left">
-          <!-- Judul Utama + Status & Pengaturan Sistem -->
           <button class="profile-pill" id="systemInfoBtn" title="Lihat status koneksi & pengaturan">
             <div class="profile-avatar">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1374,10 +1371,8 @@
             </div>
           </button>
 
-          <!-- Jam & Tanggal -->
           <div class="clock-pill" id="liveClock">Memuat...</div>
 
-          <!-- Theme Toggle Button -->
           <button class="icon-circle" id="themeToggleBtn" title="Ganti Mode Gelap / Terang">
             <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="5"></circle>
@@ -1396,7 +1391,6 @@
           </button>
         </div>
 
-        <!-- Kolom Pencarian di Kanan -->
         <div class="search-wrap">
           <span class="search-icon" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1411,9 +1405,7 @@
 
       <!-- Main Split Grid -->
       <section class="dashboard-grid">
-        <!-- Left Column -->
         <div class="left-col">
-          <!-- Total Kehadiran Area Chart -->
           <div class="panel">
             <div class="hero-head">
               <div>
@@ -1441,9 +1433,7 @@
             </div>
           </div>
 
-          <!-- Bottom Two Cards -->
           <div class="sub-grid">
-            <!-- Warm Orange Bot Card -->
             <div class="orange-bot-card" id="botBanner">
               <div class="bot-card-top">
                 <div class="bot-mini-row">
@@ -1458,7 +1448,6 @@
               <button class="white-cta-btn" id="heroExportBtn">Unduh Data Absensi</button>
             </div>
 
-            <!-- Bar Chart Card -->
             <div class="panel" id="chartPanel">
               <div class="bar-head">
                 <div>
@@ -1477,7 +1466,6 @@
           </div>
         </div>
 
-        <!-- Right Column (Glowing Amber Card Stack) -->
         <aside class="right-col">
           <div class="right-head">
             <h3>Kartu RFID Terbaru</h3>
@@ -1499,7 +1487,6 @@
         </aside>
       </section>
 
-      <!-- Full Width Attendance Table -->
       <section class="panel" id="tablePanel">
         <div class="table-head">
           <h3 style="font-size:1rem;">Riwayat Absensi</h3>
@@ -1608,7 +1595,7 @@
     </div>
   </div>
 
-  <!-- Modal Verifikasi PIN Admin (Dengan Tombol Lihat/Sembunyikan) -->
+  <!-- Modal Verifikasi PIN Admin -->
   <div class="modal-backdrop" id="pinPromptModal">
     <div class="modal-card" style="max-width:380px;">
       <div class="modal-head">
@@ -1621,7 +1608,7 @@
       <div class="pin-field-group">
         <label for="pinPromptInput">PIN Admin</label>
         <div class="pin-input-wrap">
-          <input type="password" id="pinPromptInput" placeholder="Masukkan PIN..." autocomplete="off" />
+          <input type="text" class="pin-masked" id="pinPromptInput" placeholder="Masukkan PIN..." autocomplete="off" inputmode="text" />
           <button type="button" class="pin-eye-btn" data-toggle-target="pinPromptInput" title="Tampilkan / Sembunyikan PIN">
             <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -1656,7 +1643,7 @@
       <div class="pin-field-group">
         <label for="oldPinInput">PIN Saat Ini</label>
         <div class="pin-input-wrap">
-          <input type="password" id="oldPinInput" placeholder="Masukkan PIN lama..." autocomplete="off" />
+          <input type="text" class="pin-masked" id="oldPinInput" placeholder="Masukkan PIN lama..." autocomplete="off" inputmode="text" />
           <button type="button" class="pin-eye-btn" data-toggle-target="oldPinInput" title="Tampilkan / Sembunyikan PIN">
             <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -1673,7 +1660,7 @@
       <div class="pin-field-group">
         <label for="newPinInput">PIN Baru (minimal 4 karakter)</label>
         <div class="pin-input-wrap">
-          <input type="password" id="newPinInput" placeholder="Masukkan PIN baru..." autocomplete="off" />
+          <input type="text" class="pin-masked" id="newPinInput" placeholder="Masukkan PIN baru..." autocomplete="off" inputmode="text" />
           <button type="button" class="pin-eye-btn" data-toggle-target="newPinInput" title="Tampilkan / Sembunyikan PIN">
             <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -1690,7 +1677,7 @@
       <div class="pin-field-group">
         <label for="confirmPinInput">Konfirmasi PIN Baru</label>
         <div class="pin-input-wrap">
-          <input type="password" id="confirmPinInput" placeholder="Ulangi PIN baru..." autocomplete="off" />
+          <input type="text" class="pin-masked" id="confirmPinInput" placeholder="Ulangi PIN baru..." autocomplete="off" inputmode="text" />
           <button type="button" class="pin-eye-btn" data-toggle-target="confirmPinInput" title="Tampilkan / Sembunyikan PIN">
             <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -1725,7 +1712,6 @@
     let statusFilter = 'all';
     let isBusy = false;
 
-    // Pengaturan Rentang Jam Aktivitas (Manual / Auto)
     let customBarStart = localStorage.getItem('rfid-bar-start');
     let customBarEnd = localStorage.getItem('rfid-bar-end');
 
@@ -1750,7 +1736,6 @@
     const pinPromptModal = document.getElementById('pinPromptModal');
     const changePinModal = document.getElementById('changePinModal');
 
-    // Inisialisasi dropdown jam 00:00 - 23:00
     for (let h = 0; h <= 23; h++) {
       const label = `${String(h).padStart(2, '0')}:00`;
       barStartHour.add(new Option(label, h));
@@ -1803,9 +1788,9 @@
       showFeedback('Rentang jam aktivitas dikembalikan ke mode otomatis.', 'info');
     });
 
-    // --- Toggle Lihat / Sembunyikan PIN (Ikon Mata) ---
+    // --- Toggle Lihat / Sembunyikan PIN (Ikon Mata - Langsung Titik) ---
     function resetPinInputVisibility(inputEl) {
-      inputEl.type = 'password';
+      inputEl.classList.add('pin-masked');
       const btn = document.querySelector(`.pin-eye-btn[data-toggle-target="${inputEl.id}"]`);
       if (btn) {
         btn.querySelector('.eye-open').style.display = 'block';
@@ -1818,15 +1803,15 @@
         const targetId = btn.dataset.toggleTarget;
         const input = document.getElementById(targetId);
         if (!input) return;
-        const isHidden = input.type === 'password';
-        input.type = isHidden ? 'text' : 'password';
+        const isHidden = input.classList.contains('pin-masked');
+        input.classList.toggle('pin-masked', !isHidden);
         btn.querySelector('.eye-open').style.display = isHidden ? 'none' : 'block';
         btn.querySelector('.eye-closed').style.display = isHidden ? 'block' : 'none';
         input.focus();
       });
     });
 
-    // --- Smooth Scroll Helper (Halus dengan easing cubic-out) ---
+    // --- Smooth Scroll Helper ---
     let scrollAnimId = null;
     function smoothScrollToY(targetY, duration = 650) {
       if (scrollAnimId) cancelAnimationFrame(scrollAnimId);
@@ -1902,7 +1887,7 @@
     window.addEventListener('resize', () => moveNavIndicator(document.querySelector('.side-top .nav-btn.active')));
     moveNavIndicator(document.querySelector('.side-top .nav-btn.active'));
 
-    // --- Verifikasi PIN Admin (Modal Kustom Async) ---
+    // --- Verifikasi PIN Admin ---
     function isAdminUnlocked() {
       return sessionStorage.getItem('rfid-admin-unlocked') === 'true';
     }
@@ -1957,7 +1942,7 @@
       if (e.key === 'Enter') submitPinPrompt();
     });
 
-    // --- Ganti PIN Admin Langsung di Dashboard ---
+    // --- Ganti PIN Admin ---
     const oldPinInput = document.getElementById('oldPinInput');
     const newPinInput = document.getElementById('newPinInput');
     const confirmPinInput = document.getElementById('confirmPinInput');
@@ -2020,7 +2005,7 @@
       if (e.key === 'Enter') document.getElementById('changePinSaveBtn').click();
     });
 
-    // Load & simpan batas waktu keterlambatan (Dilindungi PIN Admin)
+    // Batas waktu keterlambatan
     let lateThreshold = localStorage.getItem('rfid-late-threshold') || '08:00';
     lateThresholdInput.value = lateThreshold;
 
@@ -2042,7 +2027,6 @@
       setBotSpeech(`Batas waktu telat sekarang diatur ke pukul ${lateThreshold} WIB.`);
     });
 
-    // Tombol R (Logo): Reset semua filter & scroll halus ke atas
     document.getElementById('logoResetBtn').addEventListener('click', () => {
       searchInput.value = '';
       dateFilter.value = '';
@@ -2063,7 +2047,6 @@
       setBotSpeech('Tampilan sudah di-reset ke semua data.');
     });
 
-    // Buka / Tutup Modal Status Sistem
     function updateModalInfo() {
       document.getElementById('modalStatus').textContent = statusText.textContent.replace('● ', '');
       document.getElementById('modalTotalData').textContent = `${allRecords.length} baris`;
@@ -2105,7 +2088,6 @@
       setTimeout(() => lateThresholdInput.focus(), 680);
     });
 
-    // Modal Export Laporan Multi-Format
     function openExportModal() {
       const count = currentFiltered.length > 0 ? currentFiltered.length : allRecords.length;
       document.getElementById('exportCountLabel').textContent = `${count} data`;
@@ -2118,7 +2100,6 @@
       if (e.target === exportModal) exportModal.classList.remove('open');
     });
 
-    // Theme Toggle (Dark / Light Mode)
     const themeToggleBtn = document.getElementById('themeToggleBtn');
     const themeIconSun = document.getElementById('themeIconSun');
     const themeIconMoon = document.getElementById('themeIconMoon');
@@ -2139,7 +2120,6 @@
       applyTheme(next);
     });
 
-    // Keyboard shortcut Ctrl+K untuk search & Escape untuk tutup modal
     document.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -2175,7 +2155,6 @@
       setBotSpeech(botLines[botIdx]());
     });
 
-    // Jam & Tanggal Lengkap (dengan pemisah garis vertikal)
     function updateClock() {
       const now = new Date();
       const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
@@ -2680,7 +2659,6 @@
       const doc = new jsPDF({ orientation, unit: 'pt', format: 'a4' });
       const tglCetak = new Date().toLocaleString('id-ID');
 
-      // Judul "Laporan Absensi" Tebal (Bold) tanpa "RFID"
       doc.setFont(undefined, 'bold');
       doc.setFontSize(16);
       doc.setTextColor(20);
@@ -2788,12 +2766,10 @@
     searchInput.addEventListener('input', applyFilter);
     dateFilter.addEventListener('change', applyFilter);
 
-    // Semua tombol Unduh Data Absensi membuka modal pilihan format
     document.getElementById('exportBtn').addEventListener('click', openExportModal);
     document.getElementById('heroExportBtn').addEventListener('click', openExportModal);
     document.getElementById('sideExportBtn').addEventListener('click', openExportModal);
 
-    // Aksi di dalam modal export
     document.getElementById('optExportPDFLandscape').addEventListener('click', () => exportPDF('landscape'));
     document.getElementById('optExportPDFPortrait').addEventListener('click', () => exportPDF('portrait'));
     document.getElementById('optExportWord').addEventListener('click', exportWord);
