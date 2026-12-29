@@ -558,6 +558,7 @@
       gap: 18px;
     }
 
+    /* Kartu Aiko Interaktif */
     .orange-bot-card {
       background:
         radial-gradient(circle at 85% 20%, rgba(253, 186, 116, 0.45), transparent 48%),
@@ -573,19 +574,75 @@
       position: relative;
       overflow: hidden;
       color: #fafaf9;
+      transition: background 0.35s ease, border-color 0.35s ease;
+    }
+
+    .orange-bot-card.mood-good {
+      background:
+        radial-gradient(circle at 85% 18%, rgba(110, 231, 183, 0.42), transparent 48%),
+        linear-gradient(145deg, #b45309 0%, #7c2d12 48%, #1c1917 100%);
+    }
+
+    .orange-bot-card.mood-alert {
+      background:
+        radial-gradient(circle at 85% 18%, rgba(251, 191, 36, 0.48), transparent 48%),
+        linear-gradient(145deg, #dc2626 0%, #9a3412 52%, #29150e 100%);
     }
 
     .bot-card-top h3 {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 800;
-      margin-bottom: 6px;
-      line-height: 1.25;
+      margin-bottom: 2px;
+      line-height: 1.2;
+    }
+
+    .bot-status-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: #fed7aa;
+      font-weight: 700;
+    }
+
+    .bot-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+      animation: dotPulse 1.8s infinite ease-in-out;
+    }
+
+    .orange-bot-card.mood-alert .bot-live-dot {
+      background: #fbbf24;
+      box-shadow: 0 0 8px #fbbf24;
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
     }
 
     .bot-card-top p {
       font-size: 0.8rem;
-      color: rgba(255, 237, 213, 0.88);
-      line-height: 1.4;
+      color: rgba(255, 237, 213, 0.92);
+      line-height: 1.45;
+      min-height: 36px;
+    }
+
+    .typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 0.9em;
+      background: #fed7aa;
+      vertical-align: middle;
+      margin-left: 2px;
+      animation: blinkCursor 0.8s steps(2) infinite;
+    }
+    @keyframes blinkCursor {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
     }
 
     .bot-mini-row {
@@ -595,16 +652,51 @@
     }
 
     .bot-avatar-badge {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
       background: rgba(15, 23, 42, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.35);
       display: grid;
       place-items: center;
-      font-size: 1.25rem;
+      font-size: 1.3rem;
       flex-shrink: 0;
       cursor: pointer;
+      animation: botFloat 3.2s ease-in-out infinite;
+      transition: transform 0.2s ease;
+    }
+    .bot-avatar-badge:hover {
+      animation-play-state: paused;
+      transform: scale(1.1) rotate(-6deg);
+    }
+
+    @keyframes botFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .bot-quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .bot-chip-btn {
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: all 0.2s ease;
+    }
+    .bot-chip-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
     }
 
     .white-cta-btn {
@@ -1507,16 +1599,25 @@
           </div>
 
           <div class="sub-grid">
+            <!-- Kartu Aiko Interaktif -->
             <div class="orange-bot-card" id="botBanner">
               <div class="bot-card-top">
                 <div class="bot-mini-row">
-                  <div class="bot-avatar-badge" title="Klik Aiko">🤖</div>
+                  <div class="bot-avatar-badge" id="botAvatar" title="Klik Aiko">🤖</div>
                   <div>
-                    <div style="font-size:0.72rem;color:#fed7aa;font-weight:700;">Aiko • Assistant</div>
-                    <h3>RFID Smart Monitor</h3>
+                    <div class="bot-status-line">
+                      <span class="bot-live-dot"></span>
+                      <span id="botStatusLabel">Aiko • Standby</span>
+                    </div>
+                    <h3>Smart Attendance Hub</h3>
                   </div>
                 </div>
                 <p id="botMessage" style="margin-top:10px;">Halo! Sistem aktif dan siap memantau absensi secara real-time.</p>
+                <div class="bot-quick-actions">
+                  <button type="button" class="bot-chip-btn" id="btnAskSummary">Ringkasan</button>
+                  <button type="button" class="bot-chip-btn" id="btnAskLate">Siapa Telat?</button>
+                  <button type="button" class="bot-chip-btn" id="btnAskPeak">Jam Puncak</button>
+                </div>
               </div>
               <button class="white-cta-btn" id="heroExportBtn">Unduh Data Absensi</button>
             </div>
@@ -1779,6 +1880,27 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbxs1AxOTzSIe1KabjGudd1zxkFmx7klo7Fp4LVDNYXfoHsz2bw6zDN9xnnyStMnStQq/exec";
     const DEFAULT_ADMIN_PASSWORD = "1234";
 
+    // --- Helper Bersihkan Format Jam Batas Telat (Hapus Sat Dec 30 1899 / GMT+0707 / Waktu Indonesia Barat) ---
+    function formatJamBatas(val) {
+      if (!val) return '08:00';
+      const str = String(val).trim();
+      if (/^\d{1,2}:\d{2}$/.test(str)) {
+        const [h, m] = str.split(':');
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      }
+      const match = str.match(/(\d{1,2}):(\d{2})(?::\d{2})?/);
+      if (match) {
+        return `${String(match[1]).padStart(2, '0')}:${String(match[2]).padStart(2, '0')}`;
+      }
+      const parsed = new Date(str);
+      if (!isNaN(parsed.getTime())) {
+        const hh = String(parsed.getHours()).padStart(2, '0');
+        const mm = String(parsed.getMinutes()).padStart(2, '0');
+        return `${hh}:${mm}`;
+      }
+      return '08:00';
+    }
+
     // --- Sinkronisasi Jam Real-Time Server Google ---
     let serverTimeOffset = 0;
 
@@ -1823,6 +1945,9 @@
     const statusText = document.getElementById('statusText');
     const lastUpdate = document.getElementById('lastUpdate');
     const liveClock = document.getElementById('liveClock');
+    const botBanner = document.getElementById('botBanner');
+    const botAvatar = document.getElementById('botAvatar');
+    const botStatusLabel = document.getElementById('botStatusLabel');
     const botMessageEl = document.getElementById('botMessage');
     const systemModal = document.getElementById('systemModal');
     const exportModal = document.getElementById('exportModal');
@@ -1881,7 +2006,7 @@
       showFeedback('Rentang jam aktivitas dikembalikan ke mode otomatis.', 'info');
     });
 
-    // --- Custom Password Masking (100% langsung titik di HP tanpa jeda huruf) ---
+    // --- Custom Password Masking ---
     function syncPasswordInputDisplay(inputEl) {
       const realVal = inputEl.dataset.realValue || '';
       const isMasked = inputEl.classList.contains('password-masked');
@@ -2182,8 +2307,8 @@
       if (e.key === 'Enter') document.getElementById('changePasswordSaveBtn').click();
     });
 
-    // --- Batas waktu keterlambatan (tersinkron ke Google Sheets) ---
-    let lateThreshold = localStorage.getItem('rfid-late-threshold') || '08:00';
+    // --- Batas waktu keterlambatan (tersinkron ke Google Sheets & selalu rapi HH:MM) ---
+    let lateThreshold = formatJamBatas(localStorage.getItem('rfid-late-threshold') || '08:00');
     lateThresholdInput.value = lateThreshold;
 
     lateThresholdInput.addEventListener('change', async () => {
@@ -2192,7 +2317,8 @@
         lateThresholdInput.value = lateThreshold;
         return;
       }
-      lateThreshold = lateThresholdInput.value || '08:00';
+      lateThreshold = formatJamBatas(lateThresholdInput.value || '08:00');
+      lateThresholdInput.value = lateThreshold;
       localStorage.setItem('rfid-late-threshold', lateThreshold);
       fetch(`${API_URL}?action=save_setting&key=lateThreshold&value=${encodeURIComponent(lateThreshold)}`).catch(() => {});
       allRecords = allRecords.map(r => ({
@@ -2228,7 +2354,7 @@
     function updateModalInfo() {
       document.getElementById('modalStatus').textContent = statusText.textContent.replace('● ', '');
       document.getElementById('modalTotalData').textContent = `${allRecords.length} baris`;
-      document.getElementById('modalLateLimit').textContent = `${lateThreshold} WIB`;
+      document.getElementById('modalLateLimit').textContent = `${formatJamBatas(lateThreshold)} WIB`;
       document.getElementById('modalLastSync').textContent = `${lastUpdate.textContent} WIB`;
 
       const unlocked = isAdminUnlocked();
@@ -2311,6 +2437,7 @@
       }
     });
 
+    // --- Aiko Interaktif (Typewriter, Mood Otomatis, Quick Actions) ---
     function getTimeGreeting() {
       const h = getSyncedNow().getHours();
       if (h < 11) return 'Selamat pagi!';
@@ -2318,19 +2445,83 @@
       if (h < 18) return 'Selamat sore!';
       return 'Selamat malam!';
     }
+
+    let typeTimer = null;
+    function setBotSpeech(text) {
+      if (typeTimer) clearInterval(typeTimer);
+      botMessageEl.textContent = '';
+      const cursor = document.createElement('span');
+      cursor.className = 'typing-cursor';
+      botMessageEl.appendChild(cursor);
+
+      let i = 0;
+      typeTimer = setInterval(() => {
+        if (i < text.length) {
+          cursor.insertAdjacentText('beforebegin', text[i]);
+          i++;
+        } else {
+          clearInterval(typeTimer);
+          typeTimer = null;
+          setTimeout(() => cursor.remove(), 1200);
+        }
+      }, 20);
+    }
+
+    function updateBotMood(records) {
+      botBanner.classList.remove('mood-good', 'mood-alert');
+      const total = records.length;
+      const lateCount = records.filter(r => r.status === 'Terlambat').length;
+
+      if (total === 0) {
+        botAvatar.textContent = '🤖';
+        botStatusLabel.textContent = 'Aiko • Standby';
+      } else if (lateCount === 0) {
+        botBanner.classList.add('mood-good');
+        botAvatar.textContent = '😄';
+        botStatusLabel.textContent = 'Aiko • Semua Tepat Waktu';
+      } else {
+        botBanner.classList.add('mood-alert');
+        botAvatar.textContent = '⚠️';
+        botStatusLabel.textContent = `Aiko • ${lateCount} Terlambat`;
+      }
+    }
+
     const botLines = [
       () => `${getTimeGreeting()} Sistem aktif dan siap memantau absensi secara real-time.`,
-      () => `Batas keterlambatan saat ini pukul ${lateThreshold} WIB. Klik Dashboard Absensi di kiri atas untuk pengaturan.`,
-      () => 'Password Admin sekarang tersinkron otomatis di Google Sheets untuk semua perangkat!',
-      () => 'Rentang jam di grafik Aktivitas per Jam bisa diatur manual atau mode Auto.'
+      () => `Batas keterlambatan saat ini pukul ${formatJamBatas(lateThreshold)} WIB.`,
+      () => 'Klik tombol Ringkasan, Siapa Telat?, atau Jam Puncak untuk info cepat!'
     ];
     let botIdx = 0;
-    function setBotSpeech(text) { botMessageEl.textContent = text; }
     setBotSpeech(botLines[0]());
-    document.getElementById('botBanner').addEventListener('click', (e) => {
+
+    botBanner.addEventListener('click', (e) => {
       if (e.target.closest('button')) return;
       botIdx = (botIdx + 1) % botLines.length;
       setBotSpeech(botLines[botIdx]());
+    });
+
+    document.getElementById('btnAskSummary').addEventListener('click', () => {
+      const data = currentFiltered;
+      if (data.length === 0) return setBotSpeech('Belum ada data absensi pada tampilan saat ini.');
+      const tepat = data.filter(r => r.status === 'Hadir').length;
+      const pct = Math.round((tepat / data.length) * 100);
+      setBotSpeech(`Total ${data.length} scan tercatat, ${tepat} tepat waktu (${pct}%). Batas telat ${formatJamBatas(lateThreshold)} WIB.`);
+    });
+
+    document.getElementById('btnAskLate').addEventListener('click', () => {
+      const lateList = currentFiltered.filter(r => r.status === 'Terlambat');
+      if (lateList.length === 0) return setBotSpeech('Mantap! Tidak ada yang terlambat pada data saat ini.');
+      const names = lateList.slice(0, 3).map(r => r.nama).join(', ');
+      const extra = lateList.length > 3 ? ` +${lateList.length - 3} lainnya` : '';
+      setBotSpeech(`Ada ${lateList.length} orang terlambat: ${names}${extra}.`);
+    });
+
+    document.getElementById('btnAskPeak').addEventListener('click', () => {
+      const peakLabel = document.getElementById('peakHourLabel').textContent;
+      if (!peakLabel || peakLabel === '--:00') {
+        return setBotSpeech('Belum cukup data untuk menentukan jam puncak.');
+      }
+      setBotSpeech(`Aktivitas scan paling ramai terjadi di sekitar pukul ${peakLabel} WIB.`);
     });
 
     function updateClock() {
@@ -2433,7 +2624,8 @@
     function tentukanStatus(jamStr) {
       if (!jamStr || jamStr === '-') return 'Hadir';
       const match = String(jamStr).match(/(\d{1,2})[:.](\d{2})/);
-      const [hLimit, mLimit] = String(lateThreshold || '08:00').split(':').map(n => parseInt(n, 10));
+      const cleanLimit = formatJamBatas(lateThreshold);
+      const [hLimit, mLimit] = cleanLimit.split(':').map(n => parseInt(n, 10));
       if (!match || isNaN(hLimit)) return 'Hadir';
       const hScan = parseInt(match[1], 10);
       const mScan = parseInt(match[2], 10);
@@ -2757,6 +2949,7 @@
       renderBarChart(filtered);
       renderCardAndRecent(filtered);
       renderTable(filtered);
+      updateBotMood(filtered);
     }
 
     async function loadData() {
@@ -2773,10 +2966,13 @@
 
         // Sinkronisasi pengaturan global dari sheet "Pengaturan"
         if (json.settings) {
-          if (json.settings.lateThreshold && json.settings.lateThreshold !== lateThreshold) {
-            lateThreshold = json.settings.lateThreshold;
-            lateThresholdInput.value = lateThreshold;
-            localStorage.setItem('rfid-late-threshold', lateThreshold);
+          if (json.settings.lateThreshold) {
+            const cleanedLimit = formatJamBatas(json.settings.lateThreshold);
+            if (cleanedLimit !== lateThreshold) {
+              lateThreshold = cleanedLimit;
+              lateThresholdInput.value = lateThreshold;
+              localStorage.setItem('rfid-late-threshold', lateThreshold);
+            }
           }
           if (json.settings.adminPassword) {
             localStorage.setItem('rfid-admin-password', json.settings.adminPassword);
