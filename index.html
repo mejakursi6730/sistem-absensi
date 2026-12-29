@@ -153,7 +153,7 @@
       border: 1px solid var(--border);
       border-radius: 28px;
       display: grid;
-      grid-template-columns: 74px 1fr;
+      grid-template-columns: 78px 1fr;
       min-height: calc(100vh - 36px);
       overflow: clip;
       box-shadow: var(--shadow-shell);
@@ -201,21 +201,21 @@
       pointer-events: none;
     }
 
-    /* Foto Profil / Logo Lokal */
+    /* Foto Profil / Logo Lokal (Diperbesar) */
     .logo-mark {
       position: relative;
       z-index: 1;
-      width: 44px;
-      height: 44px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
-      border: 2px solid rgba(249, 115, 22, 0.55);
+      border: 2px solid rgba(249, 115, 22, 0.6);
       background: linear-gradient(135deg, rgba(249, 115, 22, 0.25), rgba(28, 25, 23, 0.85));
       color: var(--text);
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 1rem;
-      box-shadow: 0 4px 16px rgba(249, 115, 22, 0.22);
+      font-size: 1.05rem;
+      box-shadow: 0 4px 16px rgba(249, 115, 22, 0.24);
       margin-bottom: 10px;
       cursor: pointer;
       overflow: hidden;
@@ -225,7 +225,7 @@
     .logo-mark:hover {
       transform: translateY(-2px) scale(1.06);
       border-color: var(--amber);
-      box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4);
+      box-shadow: 0 6px 22px rgba(249, 115, 22, 0.42);
     }
     .logo-mark img {
       width: 100%;
@@ -948,6 +948,10 @@
       font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       transition: transform 0.2s ease;
     }
 
@@ -1102,6 +1106,10 @@
       font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
     .btn-clear-all:hover { background: rgba(239, 68, 68, 0.24); }
@@ -1228,6 +1236,105 @@
       gap: 8px;
       margin-top: 16px;
       flex-wrap: wrap;
+    }
+
+    /* Modal Pratinjau Profil Khusus (Latar Belakang Blur) */
+    .profile-viewer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 7, 6, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      place-items: center;
+      padding: 20px;
+      z-index: 150;
+    }
+    .profile-viewer-backdrop.open {
+      display: grid;
+      animation: viewerFadeIn 0.22s ease;
+    }
+    @keyframes viewerFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .profile-viewer-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding: 28px 26px 24px;
+      width: 100%;
+      max-width: 360px;
+      border-radius: 26px;
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--border);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+      text-align: center;
+      color: var(--text);
+      animation: viewerScaleIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes viewerScaleIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .profile-viewer-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .profile-viewer-close:hover {
+      background: var(--bg-hover);
+      border-color: var(--amber);
+    }
+    .profile-viewer-avatar {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      border: 3px solid rgba(249, 115, 22, 0.65);
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.22), rgba(28, 25, 23, 0.85));
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+      color: var(--text);
+    }
+    .profile-viewer-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .profile-viewer-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+    .profile-viewer-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: -12px;
+    }
+    .profile-viewer-actions {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .profile-viewer-actions button {
+      flex: 1;
+      min-width: 120px;
     }
 
     /* Input Password Kustom dengan Tombol Lihat/Sembunyikan */
@@ -1437,7 +1544,7 @@
         padding: 10px 14px;
       }
       .side-top { flex-direction: row; gap: 8px; }
-      .logo-mark { margin-bottom: 0; width: 38px; height: 38px; }
+      .logo-mark { margin-bottom: 0; width: 44px; height: 44px; }
       .sub-grid { grid-template-columns: 1fr; }
       .main-area { padding: 14px; }
       .kbd-badge { display: none; }
@@ -1478,8 +1585,8 @@
     <aside class="sidebar">
       <div class="side-top">
         <!-- Foto Profil / Logo Lokal (Beda per perangkat) -->
-        <button class="logo-mark" id="profilePhotoBtn" title="Klik untuk ganti foto profil / logo">
-          <svg id="profileDefaultIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button class="logo-mark" id="profilePhotoBtn" title="Klik untuk melihat foto profil">
+          <svg id="profileDefaultIcon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
             <circle cx="12" cy="7" r="4"></circle>
           </svg>
@@ -1715,6 +1822,50 @@
     </main>
   </div>
 
+  <!-- Modal Khusus Pratinjau Foto Profil (Latar Belakang Blur) -->
+  <div class="profile-viewer-backdrop" id="profileViewerModal">
+    <div class="profile-viewer-card">
+      <button class="profile-viewer-close" id="closeProfileViewer" title="Tutup">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <div class="profile-viewer-avatar">
+        <svg id="viewerDefaultIcon" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <img id="viewerPhotoImg" src="" alt="Foto Profil" style="display:none;" />
+      </div>
+
+      <div class="profile-viewer-title">Foto Profil</div>
+      <div class="profile-viewer-sub">Tersimpan lokal di perangkat ini</div>
+
+      <div class="profile-viewer-actions">
+        <button class="btn-dark-pill" id="viewerChangePhotoBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          <span>Ganti Foto</span>
+        </button>
+        <button class="btn-clear-all" id="viewerRemovePhotoBtn" style="display:none;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+          </svg>
+          <span>Hapus Foto</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Pilihan Format Export -->
   <div class="modal-backdrop" id="exportModal">
     <div class="modal-card">
@@ -1780,10 +1931,26 @@
       <div class="modal-actions">
         <button class="btn-dark-pill" style="flex:1" id="modalSyncNowBtn">Sinkron Sekarang</button>
         <button class="btn-amber-pill" style="flex:1" id="modalJumpLateBtn">Ubah Batas Telat</button>
-        <button class="btn-dark-pill" style="flex:1" id="modalChangePhotoBtn">🖼️ Ganti Foto Profil</button>
-        <button class="btn-clear-all" style="flex:1;display:none;" id="modalRemovePhotoBtn">🗑️ Hapus Foto</button>
-        <button class="btn-dark-pill" style="width:100%" id="modalChangePasswordBtn">🔑 Ganti Password Admin</button>
-        <button class="btn-clear-all" style="width:100%;display:none;" id="modalLockAdminBtn">🔒 Kunci Akses Admin</button>
+        <button class="btn-dark-pill" style="flex:1" id="modalChangePhotoBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          <span>Ganti Foto Profil</span>
+        </button>
+        <button class="btn-clear-all" style="flex:1;display:none;" id="modalRemovePhotoBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+          </svg>
+          <span>Hapus Foto</span>
+        </button>
+        <button class="btn-dark-pill" style="width:100%" id="modalChangePasswordBtn">Ganti Password Admin</button>
+        <button class="btn-clear-all" style="width:100%;display:none;" id="modalLockAdminBtn">Kunci Akses Admin</button>
       </div>
     </div>
   </div>
@@ -1972,6 +2139,7 @@
     const exportModal = document.getElementById('exportModal');
     const passwordPromptModal = document.getElementById('passwordPromptModal');
     const changePasswordModal = document.getElementById('changePasswordModal');
+    const profileViewerModal = document.getElementById('profileViewerModal');
 
     for (let h = 0; h <= 23; h++) {
       const label = `${String(h).padStart(2, '0')}:00`;
@@ -2211,7 +2379,7 @@
     window.addEventListener('resize', () => moveNavIndicator(document.querySelector('.side-top .nav-btn.active')));
     moveNavIndicator(document.querySelector('.side-top .nav-btn.active'));
 
-    // --- Foto Profil / Logo Lokal (Tersimpan per perangkat di localStorage) ---
+    // --- Foto Profil / Logo Lokal & Viewer Khusus ---
     const PROFILE_PHOTO_KEY = 'rfid-local-profile-photo';
     const profilePhotoBtn = document.getElementById('profilePhotoBtn');
     const profilePhotoImg = document.getElementById('profilePhotoImg');
@@ -2219,22 +2387,34 @@
     const profilePhotoInput = document.getElementById('profilePhotoInput');
     const modalRemovePhotoBtn = document.getElementById('modalRemovePhotoBtn');
 
+    const viewerPhotoImg = document.getElementById('viewerPhotoImg');
+    const viewerDefaultIcon = document.getElementById('viewerDefaultIcon');
+    const viewerRemovePhotoBtn = document.getElementById('viewerRemovePhotoBtn');
+
     function renderProfilePhoto() {
       const savedPhoto = localStorage.getItem(PROFILE_PHOTO_KEY);
       if (savedPhoto) {
         profilePhotoImg.src = savedPhoto;
         profilePhotoImg.style.display = 'block';
         profileDefaultIcon.style.display = 'none';
-        if (modalRemovePhotoBtn) modalRemovePhotoBtn.style.display = 'inline-block';
+        viewerPhotoImg.src = savedPhoto;
+        viewerPhotoImg.style.display = 'block';
+        viewerDefaultIcon.style.display = 'none';
+        if (modalRemovePhotoBtn) modalRemovePhotoBtn.style.display = 'inline-flex';
+        if (viewerRemovePhotoBtn) viewerRemovePhotoBtn.style.display = 'inline-flex';
       } else {
         profilePhotoImg.src = '';
         profilePhotoImg.style.display = 'none';
         profileDefaultIcon.style.display = 'block';
+        viewerPhotoImg.src = '';
+        viewerPhotoImg.style.display = 'none';
+        viewerDefaultIcon.style.display = 'block';
         if (modalRemovePhotoBtn) modalRemovePhotoBtn.style.display = 'none';
+        if (viewerRemovePhotoBtn) viewerRemovePhotoBtn.style.display = 'none';
       }
     }
 
-    function compressImageToDataUrl(file, maxSize = 160) {
+    function compressImageToDataUrl(file, maxSize = 512) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -2246,7 +2426,7 @@
             canvas.height = Math.round(img.height * scale);
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', 0.85));
+            resolve(canvas.toDataURL('image/jpeg', 0.88));
           };
           img.onerror = reject;
           img.src = e.target.result;
@@ -2256,7 +2436,30 @@
       });
     }
 
-    profilePhotoBtn.addEventListener('click', () => profilePhotoInput.click());
+    // Klik foto profil membuka tampilan khusus berlatar blur
+    profilePhotoBtn.addEventListener('click', () => {
+      renderProfilePhoto();
+      profileViewerModal.classList.add('open');
+    });
+
+    document.getElementById('closeProfileViewer').addEventListener('click', () => {
+      profileViewerModal.classList.remove('open');
+    });
+
+    profileViewerModal.addEventListener('click', (e) => {
+      if (e.target === profileViewerModal) profileViewerModal.classList.remove('open');
+    });
+
+    document.getElementById('viewerChangePhotoBtn').addEventListener('click', () => {
+      profilePhotoInput.click();
+    });
+
+    viewerRemovePhotoBtn.addEventListener('click', () => {
+      localStorage.removeItem(PROFILE_PHOTO_KEY);
+      renderProfilePhoto();
+      showFeedback('Foto profil dihapus & kembali ke ikon default.', 'info');
+    });
+
     document.getElementById('modalChangePhotoBtn').addEventListener('click', () => {
       systemModal.classList.remove('open');
       profilePhotoInput.click();
@@ -2270,7 +2473,7 @@
         return;
       }
       try {
-        const dataUrl = await compressImageToDataUrl(file, 160);
+        const dataUrl = await compressImageToDataUrl(file, 512);
         localStorage.setItem(PROFILE_PHOTO_KEY, dataUrl);
         renderProfilePhoto();
         showFeedback('Foto profil berhasil disimpan di perangkat ini!', 'success');
@@ -2509,6 +2712,7 @@
       if (e.key === 'Escape') {
         systemModal.classList.remove('open');
         exportModal.classList.remove('open');
+        profileViewerModal.classList.remove('open');
         closePasswordPrompt(false);
         closeChangePasswordModalFn();
       }
