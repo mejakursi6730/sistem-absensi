@@ -95,8 +95,8 @@
       --recent-bg: rgba(28, 25, 23, 0.035);
       --recent-border: rgba(28, 25, 23, 0.08);
       --bar-bg: linear-gradient(180deg, rgba(249, 115, 22, 0.45), rgba(254, 215, 170, 0.65));
-      --pill-active-bg: #1c1917;
-      --pill-active-border: #1c1917;
+      --pill-active-bg: linear-gradient(135deg, #f97316, #ea580c);
+      --pill-active-border: #ea580c;
       --pill-active-color: #ffffff;
       --uid-bg: rgba(249, 115, 22, 0.12);
       --uid-color: #c2410c;
@@ -1411,10 +1411,10 @@
       <!-- Full Width Attendance Table -->
       <section class="panel" id="tablePanel">
         <div class="table-head">
-          <h3 style="font-size:1rem;">Riwayat Absensi Lengkap</h3>
+          <h3 style="font-size:1rem;">Riwayat Absensi</h3>
           <div class="table-tools">
-            <label class="late-setting" title="Atur batas waktu keterlambatan">
-              <span>Batas Telat:</span>
+            <label class="late-setting" title="Atur batas waktu keterlambatan (Dilindungi PIN Admin)">
+              <span>🔒 Batas Telat:</span>
               <input type="time" id="lateThresholdInput" value="08:00" />
             </label>
             <input type="date" id="dateFilter" class="date-input" />
@@ -1501,7 +1501,7 @@
         <strong id="modalLateLimit">08:00 WIB</strong>
       </div>
       <div class="modal-row">
-        <span>Status Akses Hapus</span>
+        <span>Status Akses Admin</span>
         <strong id="modalAdminStatus">Terkunci (PIN)</strong>
       </div>
       <div class="modal-row">
@@ -1682,9 +1682,9 @@
       return sessionStorage.getItem('rfid-admin-unlocked') === 'true';
     }
 
-    function verifyAdminPin() {
+    function verifyAdminPin(actionLabel = 'melakukan aksi ini') {
       if (isAdminUnlocked()) return true;
-      const input = prompt('Masukkan PIN Admin untuk menghapus data:');
+      const input = prompt(`Masukkan PIN Admin untuk ${actionLabel}:`);
       if (input === null) return false;
       if (input.trim() === ADMIN_PIN) {
         sessionStorage.setItem('rfid-admin-unlocked', 'true');
@@ -1692,15 +1692,19 @@
         showFeedback('Akses admin terbuka untuk sesi ini.', 'success');
         return true;
       }
-      showFeedback('PIN salah! Aksi hapus dibatalkan.', 'error');
+      showFeedback('PIN salah! Aksi dibatalkan.', 'error');
       return false;
     }
 
-    // Load & simpan batas waktu keterlambatan
+    // Load & simpan batas waktu keterlambatan (Dilindungi PIN Admin)
     let lateThreshold = localStorage.getItem('rfid-late-threshold') || '08:00';
     lateThresholdInput.value = lateThreshold;
 
     lateThresholdInput.addEventListener('change', () => {
+      if (!verifyAdminPin('mengubah batas waktu telat')) {
+        lateThresholdInput.value = lateThreshold;
+        return;
+      }
       lateThreshold = lateThresholdInput.value || '08:00';
       localStorage.setItem('rfid-late-threshold', lateThreshold);
       allRecords = allRecords.map(r => ({
@@ -2173,7 +2177,7 @@
     async function deleteRecord(index, btnEl) {
       const target = allRecords[index];
       if (!target) return;
-      if (!verifyAdminPin()) return;
+      if (!verifyAdminPin('menghapus data')) return;
       if (!confirm(`Yakin ingin menghapus permanen "${target.nama}"?`)) return;
 
       isBusy = true;
@@ -2210,7 +2214,7 @@
 
     async function clearAllRecords() {
       if (allRecords.length === 0) return showFeedback('Data sudah kosong.', 'info');
-      if (!verifyAdminPin()) return;
+      if (!verifyAdminPin('menghapus semua data')) return;
       if (!confirm('PERINGATAN: Ini akan menghapus SEMUA data absensi secara permanen. Lanjutkan?')) return;
 
       isBusy = true;
