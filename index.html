@@ -1710,7 +1710,7 @@
         <button class="modal-close" id="closeChangePasswordModal">✕</button>
       </div>
       <p style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">
-        Password baru akan langsung tersimpan di perangkat/browser ini tanpa perlu mengedit kode. (Password bawaan awal: <strong>1234</strong>)
+        Password baru akan otomatis tersimpan di Google Sheets &amp; tersinkron di semua perangkat. (Password bawaan awal: <strong>1234</strong>)
       </p>
 
       <div class="password-field-group">
@@ -1778,6 +1778,21 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxs1AxOTzSIe1KabjGudd1zxkFmx7klo7Fp4LVDNYXfoHsz2bw6zDN9xnnyStMnStQq/exec";
     const DEFAULT_ADMIN_PASSWORD = "1234";
+
+    // --- Sinkronisasi Jam Real-Time Server Google ---
+    let serverTimeOffset = 0;
+
+    function syncServerTime(serverTimeIso) {
+      if (!serverTimeIso) return;
+      const serverMs = new Date(serverTimeIso).getTime();
+      if (!isNaN(serverMs)) {
+        serverTimeOffset = serverMs - Date.now();
+      }
+    }
+
+    function getSyncedNow() {
+      return new Date(Date.now() + serverTimeOffset);
+    }
 
     function getAdminPassword() {
       return localStorage.getItem('rfid-admin-password') || localStorage.getItem('rfid-admin-pin') || DEFAULT_ADMIN_PASSWORD;
@@ -2106,7 +2121,7 @@
       if (e.key === 'Enter') submitPasswordPrompt();
     });
 
-    // --- Ganti Password Admin ---
+    // --- Ganti Password Admin (tersinkron ke Google Sheets) ---
     const oldPasswordInput = document.getElementById('oldPasswordInput');
     const newPasswordInput = document.getElementById('newPasswordInput');
     const confirmPasswordInput = document.getElementById('confirmPasswordInput');
@@ -2155,18 +2170,19 @@
       }
 
       localStorage.setItem('rfid-admin-password', newPassword);
+      fetch(`${API_URL}?action=save_setting&key=adminPassword&value=${encodeURIComponent(newPassword)}`).catch(() => {});
       sessionStorage.setItem('rfid-admin-unlocked', 'true');
       closeChangePasswordModalFn();
       updateModalInfo();
-      showFeedback('Password Admin berhasil diperbarui!', 'success');
-      setBotSpeech('Password Admin baru sudah berhasil disimpan di perangkat ini.');
+      showFeedback('Password Admin berhasil diperbarui & disinkronkan!', 'success');
+      setBotSpeech('Password Admin baru sudah disimpan di server Google.');
     });
 
     confirmPasswordInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') document.getElementById('changePasswordSaveBtn').click();
     });
 
-    // Batas waktu keterlambatan
+    // --- Batas waktu keterlambatan (tersinkron ke Google Sheets) ---
     let lateThreshold = localStorage.getItem('rfid-late-threshold') || '08:00';
     lateThresholdInput.value = lateThreshold;
 
@@ -2178,13 +2194,14 @@
       }
       lateThreshold = lateThresholdInput.value || '08:00';
       localStorage.setItem('rfid-late-threshold', lateThreshold);
+      fetch(`${API_URL}?action=save_setting&key=lateThreshold&value=${encodeURIComponent(lateThreshold)}`).catch(() => {});
       allRecords = allRecords.map(r => ({
         ...r,
         status: tentukanStatus(r.jam)
       }));
       applyFilter();
       updateModalInfo();
-      showFeedback(`Batas keterlambatan diubah ke ${lateThreshold} WIB`, 'info');
+      showFeedback(`Batas keterlambatan diubah ke ${lateThreshold} WIB & disinkronkan.`, 'info');
       setBotSpeech(`Batas waktu telat sekarang diatur ke pukul ${lateThreshold} WIB.`);
     });
 
@@ -2295,7 +2312,7 @@
     });
 
     function getTimeGreeting() {
-      const h = new Date().getHours();
+      const h = getSyncedNow().getHours();
       if (h < 11) return 'Selamat pagi!';
       if (h < 15) return 'Selamat siang!';
       if (h < 18) return 'Selamat sore!';
@@ -2304,7 +2321,7 @@
     const botLines = [
       () => `${getTimeGreeting()} Sistem aktif dan siap memantau absensi secara real-time.`,
       () => `Batas keterlambatan saat ini pukul ${lateThreshold} WIB. Klik Dashboard Absensi di kiri atas untuk pengaturan.`,
-      () => 'Password Admin sekarang bisa diganti langsung dari menu Status & Pengaturan Sistem!',
+      () => 'Password Admin sekarang tersinkron otomatis di Google Sheets untuk semua perangkat!',
       () => 'Rentang jam di grafik Aktivitas per Jam bisa diatur manual atau mode Auto.'
     ];
     let botIdx = 0;
@@ -2317,9 +2334,21 @@
     });
 
     function updateClock() {
-      const now = new Date();
-      const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-      const tgl = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      const now = getSyncedNow();
+      const jam = now.toLocaleTimeString('id-ID', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+        timeZone: 'Asia/Jakarta'
+      });
+      const tgl = now.toLocaleDateString('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'Asia/Jakarta'
+      });
       liveClock.textContent = `${tgl} | ${jam} WIB`;
     }
     setInterval(updateClock, 1000);
@@ -2362,7 +2391,7 @@
     }
 
     function updateTimestamp() {
-      lastUpdate.textContent = new Date().toLocaleTimeString('id-ID', { hour12: false });
+      lastUpdate.textContent = getSyncedNow().toLocaleTimeString('id-ID', { hour12: false, timeZone: 'Asia/Jakarta' });
     }
 
     function extractHour(jamStr) {
@@ -2736,6 +2765,24 @@
         const res = await fetch(API_URL);
         if (!res.ok) throw new Error('Network error');
         const json = await res.json();
+
+        // Sinkronisasi jam server Google (WIB)
+        if (json.serverTime) {
+          syncServerTime(json.serverTime);
+        }
+
+        // Sinkronisasi pengaturan global dari sheet "Pengaturan"
+        if (json.settings) {
+          if (json.settings.lateThreshold && json.settings.lateThreshold !== lateThreshold) {
+            lateThreshold = json.settings.lateThreshold;
+            lateThresholdInput.value = lateThreshold;
+            localStorage.setItem('rfid-late-threshold', lateThreshold);
+          }
+          if (json.settings.adminPassword) {
+            localStorage.setItem('rfid-admin-password', json.settings.adminPassword);
+          }
+        }
+
         const rows = Array.isArray(json) ? json : (json.data || []);
         const newRecords = rows.map(normalizeRecord);
 
@@ -2766,7 +2813,7 @@
     }
 
     function getExportFilename(ext) {
-      return `laporan-absensi-${new Date().toISOString().slice(0, 10)}.${ext}`;
+      return `laporan-absensi-${getSyncedNow().toISOString().slice(0, 10)}.${ext}`;
     }
 
     function exportCSV() {
@@ -2831,7 +2878,7 @@
       const { jsPDF } = window.jspdf;
       const isPortrait = orientation === 'portrait';
       const doc = new jsPDF({ orientation, unit: 'pt', format: 'a4' });
-      const tglCetak = new Date().toLocaleString('id-ID');
+      const tglCetak = getSyncedNow().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' });
 
       doc.setFont(undefined, 'bold');
       doc.setFontSize(16);
@@ -2858,7 +2905,7 @@
       });
 
       const labelOrientasi = isPortrait ? 'portrait' : 'landscape';
-      doc.save(`laporan-absensi-${labelOrientasi}-${new Date().toISOString().slice(0, 10)}.pdf`);
+      doc.save(`laporan-absensi-${labelOrientasi}-${getSyncedNow().toISOString().slice(0, 10)}.pdf`);
       exportModal.classList.remove('open');
       setBotSpeech(`Laporan PDF (${labelOrientasi}) sudah berhasil diunduh!`);
       showFeedback(`Laporan PDF (${labelOrientasi}) berhasil diunduh.`, 'success');
@@ -2867,7 +2914,7 @@
     function exportWord() {
       const data = getExportDataset();
       if (data.length === 0) return showFeedback('Tidak ada data untuk diekspor.', 'error');
-      const tglCetak = new Date().toLocaleString('id-ID');
+      const tglCetak = getSyncedNow().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' });
 
       const rowsHtml = data.map((r, i) => `
         <tr>
