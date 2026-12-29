@@ -29,6 +29,7 @@
       --nav-active-shadow: 0 8px 20px rgba(249, 115, 22, 0.45);
       --emerald: #10b981;
       --emerald-bright: #34d399;
+      --late-color: #f59e0b;
       --danger: #ef4444;
       --shadow-shell: 0 30px 80px rgba(0, 0, 0, 0.65);
       --body-grad-1: rgba(234, 88, 12, 0.22);
@@ -86,6 +87,7 @@
       --nav-active-bg: linear-gradient(135deg, #ea580c, #c2410c);
       --nav-active-shadow: 0 6px 16px rgba(234, 88, 12, 0.32);
       --emerald-bright: #059669;
+      --late-color: #d97706;
       --shadow-shell: 0 24px 60px rgba(28, 25, 23, 0.1);
       --body-grad-1: rgba(249, 115, 22, 0.14);
       --body-grad-2: rgba(251, 146, 60, 0.12);
@@ -453,6 +455,13 @@
       margin-bottom: 12px;
     }
 
+    .hero-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .hero-label {
       font-size: 0.82rem;
       color: var(--muted);
@@ -480,8 +489,36 @@
     .pill-group {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       flex-wrap: wrap;
+    }
+
+    .chart-type-group {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 999px;
+    }
+
+    .type-pill {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .type-pill:hover { color: var(--text); }
+    .type-pill.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-color);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
     }
 
     .filter-pill {
@@ -505,7 +542,7 @@
 
     .area-chart-wrap {
       width: 100%;
-      height: 185px;
+      height: 195px;
       position: relative;
       margin: 6px 0 8px;
     }
@@ -538,6 +575,68 @@
       z-index: 10;
     }
     .chart-tooltip.show { opacity: 1; }
+
+    /* Donut Chart Layout */
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      height: 100%;
+      flex-wrap: wrap;
+    }
+    .donut-svg-box {
+      position: relative;
+      width: 162px;
+      height: 162px;
+      flex-shrink: 0;
+    }
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .donut-center strong {
+      font-size: 1.7rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .donut-center span {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .donut-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 170px;
+    }
+    .donut-stat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+    }
+    .donut-stat-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .donut-stat-val {
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
 
     .chart-legend {
       display: flex;
@@ -936,7 +1035,7 @@
 
     .status-chip.late {
       background: rgba(245, 158, 11, 0.22);
-      color: #d97706;
+      color: var(--late-color);
     }
 
     .quick-pair {
@@ -1048,7 +1147,7 @@
       white-space: nowrap;
     }
 
-    .recent-time.late { color: #ea580c; }
+    .recent-time.late { color: var(--late-color); }
 
     /* Table Section */
     .table-head {
@@ -1171,7 +1270,7 @@
     }
 
     .pill-hadir { background: rgba(16, 185, 129, 0.16); color: var(--emerald-bright); }
-    .pill-terlambat { background: rgba(245, 158, 11, 0.2); color: #d97706; }
+    .pill-terlambat { background: rgba(245, 158, 11, 0.2); color: var(--late-color); }
 
     .btn-del {
       background: rgba(239, 68, 68, 0.12);
@@ -1631,8 +1730,10 @@
         width: 100%;
       }
       .area-chart-wrap {
-        height: 155px;
+        height: 175px;
       }
+      .donut-wrap { gap: 16px; }
+      .donut-svg-box { width: 132px; height: 132px; }
       .scan-toast-wrap {
         left: 12px;
         right: 12px;
@@ -1769,10 +1870,18 @@
                   <span class="pct-badge" id="pctTepat">0% Tepat Waktu</span>
                 </div>
               </div>
-              <div class="pill-group">
-                <button class="filter-pill active" data-filter="all">Semua</button>
-                <button class="filter-pill" data-filter="Hadir">Tepat Waktu</button>
-                <button class="filter-pill" data-filter="Terlambat">Terlambat</button>
+              <div class="hero-controls">
+                <!-- Pilihan Bentuk Grafik -->
+                <div class="chart-type-group" title="Pilih bentuk grafik">
+                  <button class="type-pill active" data-chart-type="area">Area</button>
+                  <button class="type-pill" data-chart-type="bar">Batang</button>
+                  <button class="type-pill" data-chart-type="donut">Donat</button>
+                </div>
+                <div class="pill-group">
+                  <button class="filter-pill active" data-filter="all">Semua</button>
+                  <button class="filter-pill" data-filter="Hadir">Tepat Waktu</button>
+                  <button class="filter-pill" data-filter="Terlambat">Terlambat</button>
+                </div>
               </div>
             </div>
 
@@ -1781,8 +1890,8 @@
             <div class="chart-legend">
               <span>Update terakhir: <strong id="lastUpdate">--:--:--</strong> WIB • <em id="chartHint">Arahkan kursor ke titik untuk detail</em></span>
               <div class="legend-items">
-                <span><i class="dot-sq" style="background:#f97316"></i>Tepat Waktu: <strong id="totalTepat">0</strong></span>
-                <span><i class="dot-sq" style="background:#10b981"></i>Terlambat: <strong id="totalTerlambat">0</strong></span>
+                <span><i class="dot-sq" style="background:#10b981"></i>Tepat Waktu: <strong id="totalTepat">0</strong></span>
+                <span><i class="dot-sq" style="background:#f59e0b"></i>Terlambat: <strong id="totalTerlambat">0</strong></span>
               </div>
             </div>
           </div>
@@ -2188,6 +2297,7 @@
     let allRecords = [];
     let currentFiltered = [];
     let statusFilter = 'all';
+    let mainChartType = localStorage.getItem('rfid-main-chart-type') || 'area';
     let isBusy = false;
     let isFirstLoad = true;
     let lastKnownCount = 0;
@@ -2219,6 +2329,18 @@
     const passwordPromptModal = document.getElementById('passwordPromptModal');
     const changePasswordModal = document.getElementById('changePasswordModal');
     const profileViewerModal = document.getElementById('profileViewerModal');
+
+    // Inisialisasi Tombol Pilihan Bentuk Grafik
+    document.querySelectorAll('.type-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.chartType === mainChartType);
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.type-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        mainChartType = btn.dataset.chartType;
+        localStorage.setItem('rfid-main-chart-type', mainChartType);
+        renderMainChart(currentFiltered);
+      });
+    });
 
     for (let h = 0; h <= 23; h++) {
       const label = `${String(h).padStart(2, '0')}:00`;
@@ -3185,6 +3307,13 @@
       document.getElementById('pctTepat').textContent = `↑ ${pct}% Tepat Waktu`;
     }
 
+    // --- Render Grafik Utama (Area / Batang / Donat) ---
+    function renderMainChart(records) {
+      if (mainChartType === 'donut') return renderDonutChart(records);
+      if (mainChartType === 'bar') return renderStackedBarMainChart(records);
+      renderAreaChart(records);
+    }
+
     function renderAreaChart(records) {
       const hours = getDynamicHours(records, 7);
       const stats = hours.map(h => {
@@ -3221,19 +3350,23 @@
         <div class="chart-tooltip" id="areaTooltip"></div>
         <svg class="area-chart-svg" viewBox="0 0 ${W} ${H + 16}" preserveAspectRatio="none">
           <defs>
-            <linearGradient id="amberAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#f97316" stop-opacity="0.58"/>
-              <stop offset="100%" stop-color="#f97316" stop-opacity="0.02"/>
+            <linearGradient id="emeraldAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#10b981" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#10b981" stop-opacity="0.02"/>
             </linearGradient>
           </defs>
           ${gridLines}
-          <path d="${areaPath}" fill="url(#amberAreaGrad)"/>
-          <path d="${linePath}" fill="none" stroke="#fb923c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
-          ${pts.map((p, idx) => `
-            <text x="${p.x}" y="${p.y - 10}" text-anchor="middle" fill="${p.total > 0 ? 'var(--text)' : 'var(--chart-label)'}" font-size="11" font-weight="700">${p.total}</text>
-            <circle class="chart-point" data-idx="${idx}" cx="${p.x}" cy="${p.y}" r="${p.total > 0 ? 5 : 3}" fill="${p.total === maxVal && maxVal > 0 ? '#ffffff' : '#fb923c'}" stroke="#ea580c" stroke-width="1.8"/>
-            <text x="${p.x}" y="${H + 8}" text-anchor="middle" fill="var(--chart-label)" font-size="11">${p.h}:00</text>
-          `).join('')}
+          <path d="${areaPath}" fill="url(#emeraldAreaGrad)"/>
+          <path d="${linePath}" fill="none" stroke="#10b981" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+          ${pts.map((p, idx) => {
+            const dotColor = p.telat > 0 && p.hadir === 0 ? '#f59e0b' : '#10b981';
+            const dotStroke = p.telat > 0 && p.hadir === 0 ? '#d97706' : '#059669';
+            return `
+              <text x="${p.x}" y="${p.y - 10}" text-anchor="middle" fill="${p.total > 0 ? 'var(--text)' : 'var(--chart-label)'}" font-size="11" font-weight="700">${p.total}</text>
+              <circle class="chart-point" data-idx="${idx}" cx="${p.x}" cy="${p.y}" r="${p.total > 0 ? 5.2 : 4}" fill="${dotColor}" stroke="${dotStroke}" stroke-width="1.8"/>
+              <text x="${p.x}" y="${H + 8}" text-anchor="middle" fill="var(--chart-label)" font-size="11">${p.h}:00</text>
+            `;
+          }).join('')}
         </svg>
       `;
 
@@ -3243,7 +3376,7 @@
           const p = pts[parseInt(dot.dataset.idx, 10)];
           const leftPct = (p.x / W) * 100;
           const topPct = (p.y / (H + 16)) * 100;
-          tooltip.innerHTML = `<strong>${p.h}:00 WIB</strong> — ${p.total} scan<br><span style="color:#34d399">● ${p.hadir} Tepat</span> &nbsp; <span style="color:#fbbf24">● ${p.telat} Telat</span>`;
+          tooltip.innerHTML = `<strong>${p.h}:00 WIB</strong> — ${p.total} scan<br><span style="color:#10b981">● ${p.hadir} Tepat</span> &nbsp; <span style="color:#f59e0b">● ${p.telat} Telat</span>`;
           tooltip.style.left = `${leftPct}%`;
           tooltip.style.top = `${topPct}%`;
           tooltip.classList.add('show');
@@ -3253,6 +3386,92 @@
           smoothScrollToElement(document.getElementById('tablePanel'));
         });
       });
+    }
+
+    function renderStackedBarMainChart(records) {
+      const hours = getDynamicHours(records, 7);
+      const stats = hours.map(h => {
+        const list = records.filter(r => extractHour(r.jam) === parseInt(h, 10));
+        return { h, total: list.length, hadir: list.filter(r => r.status === 'Hadir').length, telat: list.filter(r => r.status === 'Terlambat').length };
+      });
+      const maxVal = Math.max(...stats.map(s => s.total), 1);
+      const W = 600, H = 148, padX = 28, padTop = 26, padBottom = 18, plotH = H - padTop - padBottom;
+      const colW = (W - padX * 2) / hours.length;
+      const barW = Math.min(34, colW * 0.56);
+      const gridLines = [0, 0.5, 1].map(f => `<line x1="${padX}" y1="${padTop + plotH - f * plotH}" x2="${W - padX}" y2="${padTop + plotH - f * plotH}" stroke="var(--grid-line)" stroke-dasharray="4 4"/>`).join('');
+
+      areaChartBox.innerHTML = `
+        <div class="chart-tooltip" id="barMainTooltip"></div>
+        <svg class="area-chart-svg" viewBox="0 0 ${W} ${H + 16}" preserveAspectRatio="none">
+          ${gridLines}
+          ${stats.map((s, idx) => {
+            const cx = padX + idx * colW + colW / 2;
+            const hHadir = (s.hadir / maxVal) * plotH;
+            const hTelat = (s.telat / maxVal) * plotH;
+            const yBase = H - padBottom;
+            const yHadir = yBase - hHadir;
+            const yTelat = yHadir - hTelat;
+            return `
+              <g class="main-bar-hit" data-idx="${idx}" style="cursor:pointer;">
+                <rect x="${cx - barW / 2}" y="${padTop}" width="${barW}" height="${plotH}" fill="transparent"/>
+                ${s.total === 0 ? `<rect x="${cx - barW / 2}" y="${yBase - 4}" width="${barW}" height="4" rx="2" fill="var(--grid-line)"/>` : ''}
+                ${s.hadir > 0 ? `<rect x="${cx - barW / 2}" y="${yHadir}" width="${barW}" height="${hHadir}" rx="4" fill="#10b981"/>` : ''}
+                ${s.telat > 0 ? `<rect x="${cx - barW / 2}" y="${yTelat}" width="${barW}" height="${hTelat}" rx="4" fill="#f59e0b"/>` : ''}
+                <text x="${cx}" y="${Math.min(yTelat, yHadir, yBase - 4) - 8}" text-anchor="middle" fill="${s.total > 0 ? 'var(--text)' : 'var(--chart-label)'}" font-size="11" font-weight="700">${s.total}</text>
+                <text x="${cx}" y="${H + 8}" text-anchor="middle" fill="var(--chart-label)" font-size="11">${s.h}:00</text>
+              </g>`;
+          }).join('')}
+        </svg>`;
+
+      const tooltip = document.getElementById('barMainTooltip');
+      areaChartBox.querySelectorAll('.main-bar-hit').forEach(g => {
+        g.addEventListener('mouseenter', () => {
+          const s = stats[parseInt(g.dataset.idx, 10)];
+          const cx = padX + parseInt(g.dataset.idx, 10) * colW + colW / 2;
+          tooltip.innerHTML = `<strong>${s.h}:00 WIB</strong> — ${s.total} scan<br><span style="color:#10b981">● ${s.hadir} Tepat</span> &nbsp; <span style="color:#f59e0b">● ${s.telat} Telat</span>`;
+          tooltip.style.left = `${(cx / W) * 100}%`;
+          tooltip.style.top = '30%';
+          tooltip.classList.add('show');
+        });
+        g.addEventListener('mouseleave', () => tooltip.classList.remove('show'));
+        g.addEventListener('click', () => smoothScrollToElement(document.getElementById('tablePanel')));
+      });
+    }
+
+    function renderDonutChart(records) {
+      const total = records.length;
+      const hadir = records.filter(r => r.status === 'Hadir').length;
+      const telat = records.filter(r => r.status === 'Terlambat').length;
+      const r = 58, circ = 2 * Math.PI * r;
+      const pctHadir = total > 0 ? hadir / total : 0;
+      const pctTelat = total > 0 ? telat / total : 0;
+      const lenHadir = circ * pctHadir;
+      const lenTelat = circ * pctTelat;
+
+      areaChartBox.innerHTML = `
+        <div class="donut-wrap">
+          <div class="donut-svg-box">
+            <svg viewBox="0 0 160 160" width="100%" height="100%" style="transform: rotate(-90deg);">
+              <circle cx="80" cy="80" r="${r}" fill="none" stroke="var(--grid-line)" stroke-width="20"/>
+              ${hadir > 0 ? `<circle cx="80" cy="80" r="${r}" fill="none" stroke="#10b981" stroke-width="20" stroke-dasharray="${lenHadir} ${circ}" stroke-dashoffset="0"/>` : ''}
+              ${telat > 0 ? `<circle cx="80" cy="80" r="${r}" fill="none" stroke="#f59e0b" stroke-width="20" stroke-dasharray="${lenTelat} ${circ}" stroke-dashoffset="${-lenHadir}"/>` : ''}
+            </svg>
+            <div class="donut-center">
+              <strong>${total}</strong>
+              <span>Total Scan</span>
+            </div>
+          </div>
+          <div class="donut-stats">
+            <div class="donut-stat-item">
+              <div class="donut-stat-left"><i class="dot-sq" style="background:#10b981;margin:0"></i>Tepat Waktu</div>
+              <div class="donut-stat-val" style="color:#10b981">${hadir} (${Math.round(pctHadir * 100)}%)</div>
+            </div>
+            <div class="donut-stat-item">
+              <div class="donut-stat-left"><i class="dot-sq" style="background:#f59e0b;margin:0"></i>Terlambat</div>
+              <div class="donut-stat-val" style="color:#f59e0b">${telat} (${Math.round(pctTelat * 100)}%)</div>
+            </div>
+          </div>
+        </div>`;
     }
 
     function renderBarChart(records) {
@@ -3444,7 +3663,7 @@
       });
       currentFiltered = filtered;
       renderSummary(filtered);
-      renderAreaChart(filtered);
+      renderMainChart(filtered);
       renderBarChart(filtered);
       renderCardAndRecent(filtered);
       renderTable(filtered);
