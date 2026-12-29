@@ -542,14 +542,19 @@
 
     .area-chart-wrap {
       width: 100%;
-      height: 195px;
+      min-height: 195px;
+      height: auto;
       position: relative;
-      margin: 6px 0 8px;
+      margin: 6px 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .area-chart-svg {
       width: 100%;
-      height: 100%;
+      height: 195px;
+      display: block;
       overflow: visible;
     }
 
@@ -582,7 +587,8 @@
       align-items: center;
       justify-content: center;
       gap: 32px;
-      height: 100%;
+      width: 100%;
+      padding: 8px 0 4px;
       flex-wrap: wrap;
     }
     .donut-svg-box {
@@ -636,6 +642,7 @@
     .donut-stat-val {
       font-size: 0.9rem;
       font-weight: 800;
+      white-space: nowrap;
     }
 
     .chart-legend {
@@ -644,16 +651,20 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      padding-top: 8px;
+      padding-top: 10px;
+      margin-top: 4px;
       border-top: 1px solid var(--border-soft);
       font-size: 0.76rem;
       color: var(--muted);
+      position: relative;
+      z-index: 1;
     }
 
     .legend-items {
       display: flex;
       gap: 14px;
       align-items: center;
+      flex-wrap: wrap;
     }
 
     .dot-sq {
@@ -1730,10 +1741,30 @@
         width: 100%;
       }
       .area-chart-wrap {
+        min-height: 175px;
+        height: auto;
+        margin-bottom: 14px;
+      }
+      .area-chart-svg {
         height: 175px;
       }
-      .donut-wrap { gap: 16px; }
-      .donut-svg-box { width: 132px; height: 132px; }
+      .donut-wrap {
+        flex-direction: column;
+        gap: 16px;
+        padding: 8px 0 6px;
+      }
+      .donut-svg-box {
+        width: 136px;
+        height: 136px;
+      }
+      .donut-stats {
+        width: 100%;
+        min-width: 0;
+        gap: 10px;
+      }
+      .donut-stat-item {
+        width: 100%;
+      }
       .scan-toast-wrap {
         left: 12px;
         right: 12px;
@@ -2253,6 +2284,8 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxs1AxOTzSIe1KabjGudd1zxkFmx7klo7Fp4LVDNYXfoHsz2bw6zDN9xnnyStMnStQq/exec";
     const DEFAULT_ADMIN_PASSWORD = "1234";
+    const ADMIN_EPOCH_KEY = "rfid-admin-epoch";
+    let latestServerAdminEpoch = "";
 
     // --- Helper Bersihkan Format Jam Batas Telat ---
     function formatJamBatas(val) {
@@ -2855,6 +2888,9 @@
       const val = getPasswordInputValue(passwordPromptInput);
       if (val === getAdminPassword()) {
         sessionStorage.setItem('rfid-admin-unlocked', 'true');
+        if (latestServerAdminEpoch) {
+          sessionStorage.setItem(ADMIN_EPOCH_KEY, latestServerAdminEpoch);
+        }
         updateModalInfo();
         showFeedback('Akses admin terbuka untuk sesi ini.', 'success');
         closePasswordPrompt(true);
@@ -2937,6 +2973,9 @@
       localStorage.setItem('rfid-admin-password', newPassword);
       fetch(`${API_URL}?action=save_setting&key=adminPassword&value=${encodeURIComponent(newPassword)}`).catch(() => {});
       sessionStorage.setItem('rfid-admin-unlocked', 'true');
+      if (latestServerAdminEpoch) {
+        sessionStorage.setItem(ADMIN_EPOCH_KEY, latestServerAdminEpoch);
+      }
       closeChangePasswordModalFn();
       updateModalInfo();
       showFeedback('Password Admin berhasil diperbarui & disinkronkan!', 'success');
@@ -2986,9 +3025,14 @@
     }
 
     document.getElementById('modalLockAdminBtn').addEventListener('click', () => {
+      const newEpoch = String(Date.now());
+      latestServerAdminEpoch = newEpoch;
       sessionStorage.removeItem('rfid-admin-unlocked');
+      sessionStorage.setItem(ADMIN_EPOCH_KEY, newEpoch);
+      fetch(`${API_URL}?action=save_setting&key=adminSessionEpoch&value=${encodeURIComponent(newEpoch)}`).catch(() => {});
       updateModalInfo();
-      showFeedback('Akses admin dikunci kembali.', 'info');
+      showFeedback('Akses admin dikunci & disinkronkan ke perangkat lain.', 'info');
+      setBotSpeech('Akses admin dikunci di perangkat ini dan perangkat lain.');
     });
 
     document.getElementById('systemInfoBtn').addEventListener('click', () => {
@@ -3694,6 +3738,21 @@
           }
           if (json.settings.adminPassword) {
             localStorage.setItem('rfid-admin-password', json.settings.adminPassword);
+          }
+          // Sinkronisasi real-time kunci akses admin lintas perangkat
+          if (json.settings.adminSessionEpoch != null) {
+            const serverEpoch = String(json.settings.adminSessionEpoch).trim();
+            if (serverEpoch) {
+              latestServerAdminEpoch = serverEpoch;
+              const localEpoch = sessionStorage.getItem(ADMIN_EPOCH_KEY) || '';
+              if (localEpoch && localEpoch !== serverEpoch && isAdminUnlocked()) {
+                sessionStorage.removeItem('rfid-admin-unlocked');
+                updateModalInfo();
+                showFeedback('Akses admin dikunci dari perangkat lain.', 'info');
+                setBotSpeech('Akses admin baru saja dikunci dari perangkat lain.');
+              }
+              sessionStorage.setItem(ADMIN_EPOCH_KEY, serverEpoch);
+            }
           }
         }
 
