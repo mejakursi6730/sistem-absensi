@@ -2308,6 +2308,12 @@
       return '08:00';
     }
 
+    // Mengunci string waktu scan asli agar tidak pernah berubah saat batas telat diganti
+    function lockTimeText(val) {
+      if (!val) return '07:00:00';
+      return String(val).trim();
+    }
+
     // --- Sinkronisasi Jam Real-Time Server Google ---
     let serverTimeOffset = 0;
 
@@ -2523,7 +2529,7 @@
         <div class="toast-icon">${isLate ? '⏰' : '✅'}</div>
         <div class="toast-content">
           <strong>${record.nama} baru saja absen!</strong>
-          <span>${record.prodi} • ${record.jam} WIB (${record.status})</span>
+          <span>${record.prodi} • ${record.jamAsli || record.jam} WIB (${record.status})</span>
         </div>
       `;
       wrap.appendChild(toast);
@@ -2801,7 +2807,6 @@
       });
     }
 
-    // Klik foto profil membuka tampilan khusus berlatar blur
     profilePhotoBtn.addEventListener('click', () => {
       renderProfilePhoto();
       profileViewerModal.classList.add('open');
@@ -2991,7 +2996,7 @@
       if (e.key === 'Enter') document.getElementById('changePasswordSaveBtn').click();
     });
 
-    // --- Batas waktu keterlambatan (tersinkron ke Google Sheets + recalculateStatuses) ---
+    // --- Batas waktu keterlambatan (tersinkron ke Google Sheets, jam & tanggal riwayat tetap terkunci) ---
     let lateThreshold = formatJamBatas(localStorage.getItem('rfid-late-threshold') || '08:00');
     lateThresholdInput.value = lateThreshold;
 
@@ -3005,10 +3010,18 @@
       lateThresholdInput.value = lateThreshold;
       localStorage.setItem('rfid-late-threshold', lateThreshold);
 
-      allRecords = allRecords.map(r => ({
-        ...r,
-        status: tentukanStatus(r.jam)
-      }));
+      allRecords = allRecords.map(r => {
+        const jamTerkunci = r.jamAsli || r.jam;
+        const tanggalTerkunci = r.tanggalAsli || r.tanggal;
+        return {
+          ...r,
+          jam: jamTerkunci,
+          jamAsli: jamTerkunci,
+          tanggal: tanggalTerkunci,
+          tanggalAsli: tanggalTerkunci,
+          status: tentukanStatus(jamTerkunci)
+        };
+      });
       applyFilter();
       updateModalInfo();
       showFeedback(`Menyimpan batas telat ${lateThreshold} WIB & menyinkronkan sheet...`, 'info');
@@ -3021,8 +3034,8 @@
           const updatedCount = Number(json.updatedRows || 0);
           showFeedback(
             updatedCount > 0
-              ? `Batas telat diubah ke ${lateThreshold} WIB (${updatedCount} baris status di Google Sheets diperbarui).`
-              : `Batas keterlambatan diubah ke ${lateThreshold} WIB & tersinkron.`,
+              ? `Batas telat diubah ke ${lateThreshold} WIB (${updatedCount} baris status di Google Sheets diperbarui, waktu riwayat tetap).`
+              : `Batas keterlambatan diubah ke ${lateThreshold} WIB & tersinkron (waktu riwayat tetap).`,
             'success'
           );
           setBotSpeech(`Batas waktu telat sekarang diatur ke pukul ${lateThreshold} WIB.`);
@@ -3285,7 +3298,7 @@
     }
 
     function getDynamicHours(records, maxBars = 7) {
-      const hoursFound = records.map(r => extractHour(r.jam)).filter(h => h !== null);
+      const hoursFound = records.map(r => extractHour(r.jamAsli || r.jam)).filter(h => h !== null);
       if (hoursFound.length === 0) return ['07', '08', '09', '10', '11', '12', '13'];
       const minH = Math.min(...hoursFound);
       const maxH = Math.max(...hoursFound);
@@ -3329,7 +3342,7 @@
       if (Array.isArray(item)) {
         const rawTime = String(item[0] || '');
         const tgl = rawTime.includes('T') ? rawTime.split('T')[0] : rawTime.split(' ')[0] || '';
-        const jam = rawTime.includes('T') ? rawTime.split('T')[1].slice(0, 8) : (rawTime.split(' ')[1] || '07:00:00');
+        const jam = lockTimeText(rawTime.includes('T') ? rawTime.split('T')[1].slice(0, 8) : (rawTime.split(' ')[1] || '07:00:00'));
         return {
           row: index + 2,
           nama: item[1] || '-',
@@ -3338,11 +3351,14 @@
           prodi: item[4] || '-',
           jk: item[5] || '-',
           tanggal: tgl,
+          tanggalAsli: tgl,
           jam: jam,
+          jamAsli: jam,
           status: tentukanStatus(jam)
         };
       }
-      const jamVal = item.jam || item.time || item.waktu || '07:00:00';
+      const tgl = String(item.tanggal || item.Tanggal || item.date || '');
+      const jam = lockTimeText(item.jam || item.time || item.waktu || '07:00:00');
       return {
         row: item.row || (index + 2),
         nama: item.nama || item.Nama || '-',
@@ -3350,9 +3366,11 @@
         angkatan: String(item.angkatan || item.Angkatan || '-'),
         prodi: item.prodi || item.program_studi || item['Program Studi'] || '-',
         jk: item.jk || item.jenis_kelamin || item['Jenis Kelamin'] || '-',
-        tanggal: item.tanggal || item.Tanggal || item.date || '',
-        jam: String(jamVal),
-        status: item.status ? String(item.status) : tentukanStatus(jamVal)
+        tanggal: tgl,
+        tanggalAsli: tgl,
+        jam: jam,
+        jamAsli: jam,
+        status: item.status ? String(item.status) : tentukanStatus(jam)
       };
     }
 
@@ -3388,7 +3406,7 @@
       const hours = getDynamicHours(records, 7);
       const stats = hours.map(h => {
         const target = parseInt(h, 10);
-        const list = records.filter(r => extractHour(r.jam) === target);
+        const list = records.filter(r => extractHour(r.jamAsli || r.jam) === target);
         return {
           h,
           total: list.length,
@@ -3461,7 +3479,7 @@
     function renderStackedBarMainChart(records) {
       const hours = getDynamicHours(records, 7);
       const stats = hours.map(h => {
-        const list = records.filter(r => extractHour(r.jam) === parseInt(h, 10));
+        const list = records.filter(r => extractHour(r.jamAsli || r.jam) === parseInt(h, 10));
         return { h, total: list.length, hadir: list.filter(r => r.status === 'Hadir').length, telat: list.filter(r => r.status === 'Terlambat').length };
       });
       const maxVal = Math.max(...stats.map(s => s.total), 1);
@@ -3550,7 +3568,7 @@
 
       const counts = hours.map(h => {
         const target = parseInt(h, 10);
-        return records.filter(r => extractHour(r.jam) === target).length;
+        return records.filter(r => extractHour(r.jamAsli || r.jam) === target).length;
       });
       const maxVal = Math.max(...counts, 1);
       const maxCount = Math.max(...counts);
@@ -3596,7 +3614,7 @@
             <div class="card-bottom-row">
               <div>
                 <div class="card-name">${latest.nama}</div>
-                <div class="card-nim">${latest.nim} | ${latest.jam} WIB</div>
+                <div class="card-nim">${latest.nim} | ${latest.jamAsli || latest.jam} WIB</div>
               </div>
               <span class="status-chip ${isLate ? 'late' : ''}">${latest.status}</span>
             </div>
@@ -3611,7 +3629,7 @@
       recentList.innerHTML = recents.map(r => {
         const initials = r.nama.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase() || 'ID';
         const isLate = r.status === 'Terlambat';
-        const waktuRingkas = formatTanggalRingkas(r.tanggal, r.jam);
+        const waktuRingkas = formatTanggalRingkas(r.tanggalAsli || r.tanggal, r.jamAsli || r.jam);
         return `
           <div class="recent-item">
             <div class="recent-left">
@@ -3642,7 +3660,7 @@
             <td>${item.angkatan}</td>
             <td>${item.prodi}</td>
             <td>${item.jk}</td>
-            <td>${item.jam}</td>
+            <td>${item.jamAsli || item.jam}</td>
             <td><span class="pill ${isLate ? 'pill-terlambat' : 'pill-hadir'}">${item.status}</span></td>
             <td><button class="btn-del" onclick="deleteRecord(${realIndex}, this)">🔒 Hapus</button></td>
           </tr>
@@ -3727,7 +3745,7 @@
           r.nim.toLowerCase().includes(q) ||
           r.angkatan.toLowerCase().includes(q) ||
           r.prodi.toLowerCase().includes(q);
-        const matchD = !d || r.tanggal === d;
+        const matchD = !d || (r.tanggalAsli || r.tanggal) === d;
         const matchS = statusFilter === 'all' || r.status === statusFilter;
         return matchQ && matchD && matchS;
       });
@@ -3747,12 +3765,10 @@
         if (!res.ok) throw new Error('Network error');
         const json = await res.json();
 
-        // Sinkronisasi jam server Google (WIB)
         if (json.serverTime) {
           syncServerTime(json.serverTime);
         }
 
-        // Sinkronisasi pengaturan global dari sheet "Pengaturan"
         if (json.settings) {
           if (json.settings.lateThreshold) {
             const cleanedLimit = formatJamBatas(json.settings.lateThreshold);
@@ -3765,7 +3781,6 @@
           if (json.settings.adminPassword) {
             localStorage.setItem('rfid-admin-password', json.settings.adminPassword);
           }
-          // Sinkronisasi real-time kunci akses admin lintas perangkat
           if (json.settings.adminSessionEpoch != null) {
             const serverEpoch = String(json.settings.adminSessionEpoch).trim();
             if (serverEpoch) {
@@ -3785,7 +3800,6 @@
         const rows = Array.isArray(json) ? json : (json.data || []);
         const newRecords = rows.map(normalizeRecord);
 
-        // Deteksi jika ada data scan baru masuk (bukan saat pertama kali buka halaman)
         if (!isFirstLoad && newRecords.length > lastKnownCount) {
           const latestRecord = newRecords[newRecords.length - 1];
           showScanToast(latestRecord);
@@ -3825,8 +3839,8 @@
         r.angkatan,
         r.prodi,
         r.jk,
-        formatTanggalExport(r.tanggal),
-        r.jam,
+        formatTanggalExport(r.tanggalAsli || r.tanggal),
+        r.jamAsli || r.jam,
         r.status
       ]);
       const csv = [header, ...rows].map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
@@ -3855,8 +3869,8 @@
         'Angkatan': r.angkatan,
         'Program Studi': r.prodi,
         'Jenis Kelamin': r.jk,
-        'Tanggal': formatTanggalExport(r.tanggal),
-        'Jam': r.jam,
+        'Tanggal': formatTanggalExport(r.tanggalAsli || r.tanggal),
+        'Jam': r.jamAsli || r.jam,
         'Status': r.status
       }));
       const ws = XLSX.utils.json_to_sheet(rows);
@@ -3891,7 +3905,7 @@
 
       const head = [['No', 'Nama', 'NIM', 'Angkatan', 'Program Studi', 'Jenis Kelamin', 'Tanggal', 'Jam', 'Status']];
       const body = data.map((r, i) => [
-        i + 1, r.nama, r.nim, r.angkatan, r.prodi, r.jk, formatTanggalExport(r.tanggal), r.jam, r.status
+        i + 1, r.nama, r.nim, r.angkatan, r.prodi, r.jk, formatTanggalExport(r.tanggalAsli || r.tanggal), r.jamAsli || r.jam, r.status
       ]);
 
       doc.autoTable({
@@ -3923,8 +3937,8 @@
           <td style="text-align:center;">${r.angkatan}</td>
           <td>${r.prodi}</td>
           <td>${r.jk}</td>
-          <td>${formatTanggalExport(r.tanggal)}</td>
-          <td style="text-align:center;">${r.jam}</td>
+          <td>${formatTanggalExport(r.tanggalAsli || r.tanggal)}</td>
+          <td style="text-align:center;">${r.jamAsli || r.jam}</td>
           <td style="text-align:center;">${r.status}</td>
         </tr>
       `).join('');
