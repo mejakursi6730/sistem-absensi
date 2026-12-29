@@ -1073,7 +1073,7 @@
     .btn-del:hover { background: rgba(239, 68, 68, 0.24); }
     .btn-del:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* Modal Info Sistem, Export & PIN */
+    /* Modal Info Sistem, Export & Password */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1128,19 +1128,19 @@
       flex-wrap: wrap;
     }
 
-    /* Input PIN Kustom dengan Tombol Lihat/Sembunyikan */
-    .pin-field-group {
+    /* Input Password Kustom dengan Tombol Lihat/Sembunyikan */
+    .password-field-group {
       display: flex;
       flex-direction: column;
       gap: 6px;
       margin-bottom: 12px;
     }
-    .pin-field-group label {
+    .password-field-group label {
       font-size: 0.78rem;
       font-weight: 600;
       color: var(--muted);
     }
-    .pin-input-wrap {
+    .password-input-wrap {
       display: flex;
       align-items: center;
       background: var(--bg-input);
@@ -1149,10 +1149,10 @@
       padding: 4px 10px 4px 14px;
       transition: border-color 0.2s ease;
     }
-    .pin-input-wrap:focus-within {
+    .password-input-wrap:focus-within {
       border-color: var(--amber);
     }
-    .pin-input-wrap input {
+    .password-input-wrap input {
       flex: 1;
       border: none;
       background: transparent;
@@ -1164,12 +1164,12 @@
       outline: none;
       width: 100%;
     }
-    .pin-input-wrap input::placeholder {
+    .password-input-wrap input::placeholder {
       letter-spacing: normal;
       font-weight: 400;
       color: var(--muted);
     }
-    .pin-eye-btn {
+    .password-eye-btn {
       border: none;
       background: transparent;
       color: var(--muted);
@@ -1182,11 +1182,11 @@
       flex-shrink: 0;
       transition: color 0.2s ease, background 0.2s ease;
     }
-    .pin-eye-btn:hover {
+    .password-eye-btn:hover {
       color: var(--text);
       background: var(--bg-hover);
     }
-    .pin-error-msg {
+    .password-error-msg {
       font-size: 0.78rem;
       color: var(--danger);
       font-weight: 600;
@@ -1244,6 +1244,75 @@
     .badge-pdf { background: rgba(239, 68, 68, 0.18); color: #ef4444; }
     .badge-doc { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
 
+    /* Notifikasi Toast Scan Baru */
+    .scan-toast-wrap {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 200;
+      pointer-events: none;
+    }
+    .scan-toast {
+      background: var(--bg-panel-solid);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-left: 4px solid #10b981;
+      border-radius: 16px;
+      padding: 12px 16px;
+      min-width: 260px;
+      max-width: 340px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text);
+      pointer-events: auto;
+      animation: toastSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .scan-toast.late {
+      border-color: rgba(245, 158, 11, 0.45);
+      border-left-color: #f59e0b;
+    }
+    .scan-toast.hide {
+      animation: toastSlideOut 0.3s ease forwards;
+    }
+    .toast-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+    .scan-toast.late .toast-icon {
+      background: rgba(245, 158, 11, 0.18);
+      color: #f59e0b;
+    }
+    .toast-content strong {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+    .toast-content span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateX(30px) scale(0.95); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes toastSlideOut {
+      from { opacity: 1; transform: translateX(0) scale(1); }
+      to { opacity: 0; transform: translateX(30px) scale(0.95); }
+    }
+
     /* Responsive */
     @media (max-width: 1024px) {
       .dashboard-grid { grid-template-columns: 1fr; }
@@ -1289,6 +1358,14 @@
       }
       .area-chart-wrap {
         height: 155px;
+      }
+      .scan-toast-wrap {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+      }
+      .scan-toast {
+        max-width: 100%;
       }
     }
   </style>
@@ -1487,7 +1564,7 @@
         <div class="table-head">
           <h3 style="font-size:1rem;">Riwayat Absensi</h3>
           <div class="table-tools">
-            <label class="late-setting" title="Atur batas waktu keterlambatan (Dilindungi PIN Admin)">
+            <label class="late-setting" title="Atur batas waktu keterlambatan (Dilindungi Password Admin)">
               <span>🔒 Batas Telat:</span>
               <input type="time" id="lateThresholdInput" value="08:00" />
             </label>
@@ -1576,7 +1653,7 @@
       </div>
       <div class="modal-row">
         <span>Status Akses Admin</span>
-        <strong id="modalAdminStatus">Terkunci (PIN)</strong>
+        <strong id="modalAdminStatus">Terkunci (Password)</strong>
       </div>
       <div class="modal-row">
         <span>Sinkronisasi Terakhir</span>
@@ -1585,27 +1662,27 @@
       <div class="modal-actions">
         <button class="btn-dark-pill" style="flex:1" id="modalSyncNowBtn">Sinkron Sekarang</button>
         <button class="btn-amber-pill" style="flex:1" id="modalJumpLateBtn">Ubah Batas Telat</button>
-        <button class="btn-dark-pill" style="width:100%" id="modalChangePinBtn">🔑 Ganti PIN Admin</button>
+        <button class="btn-dark-pill" style="width:100%" id="modalChangePasswordBtn">🔑 Ganti Password Admin</button>
         <button class="btn-clear-all" style="width:100%;display:none;" id="modalLockAdminBtn">🔒 Kunci Akses Admin</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Verifikasi PIN Admin -->
-  <div class="modal-backdrop" id="pinPromptModal">
+  <!-- Modal Verifikasi Password Admin -->
+  <div class="modal-backdrop" id="passwordPromptModal">
     <div class="modal-card" style="max-width:380px;">
       <div class="modal-head">
-        <h3>Verifikasi PIN Admin</h3>
-        <button class="modal-close" id="closePinPromptModal">✕</button>
+        <h3>Verifikasi Password Admin</h3>
+        <button class="modal-close" id="closePasswordPromptModal">✕</button>
       </div>
-      <p id="pinPromptDesc" style="font-size:0.82rem;color:var(--muted);margin-bottom:14px;">
-        Masukkan PIN Admin untuk melanjutkan aksi ini.
+      <p id="passwordPromptDesc" style="font-size:0.82rem;color:var(--muted);margin-bottom:14px;">
+        Masukkan Password Admin untuk melanjutkan aksi ini.
       </p>
-      <div class="pin-field-group">
-        <label for="pinPromptInput">PIN Admin</label>
-        <div class="pin-input-wrap">
-          <input type="text" class="pin-masked" id="pinPromptInput" placeholder="Masukkan PIN..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" />
-          <button type="button" class="pin-eye-btn" data-toggle-target="pinPromptInput" title="Tampilkan / Sembunyikan PIN">
+      <div class="password-field-group">
+        <label for="passwordPromptInput">Password Admin</label>
+        <div class="password-input-wrap">
+          <input type="text" class="password-masked" id="passwordPromptInput" placeholder="Masukkan Password..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" />
+          <button type="button" class="password-eye-btn" data-toggle-target="passwordPromptInput" title="Tampilkan / Sembunyikan Password">
             <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
               <circle cx="12" cy="12" r="3"></circle>
@@ -1617,30 +1694,30 @@
           </button>
         </div>
       </div>
-      <div class="pin-error-msg" id="pinPromptError"></div>
+      <div class="password-error-msg" id="passwordPromptError"></div>
       <div class="modal-actions">
-        <button class="btn-dark-pill" style="flex:1" id="pinPromptCancelBtn">Batal</button>
-        <button class="btn-amber-pill" style="flex:1" id="pinPromptSubmitBtn">Verifikasi</button>
+        <button class="btn-dark-pill" style="flex:1" id="passwordPromptCancelBtn">Batal</button>
+        <button class="btn-amber-pill" style="flex:1" id="passwordPromptSubmitBtn">Verifikasi</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Ganti PIN Admin -->
-  <div class="modal-backdrop" id="changePinModal">
+  <!-- Modal Ganti Password Admin -->
+  <div class="modal-backdrop" id="changePasswordModal">
     <div class="modal-card" style="max-width:400px;">
       <div class="modal-head">
-        <h3>Ganti PIN Admin</h3>
-        <button class="modal-close" id="closeChangePinModal">✕</button>
+        <h3>Ganti Password Admin</h3>
+        <button class="modal-close" id="closeChangePasswordModal">✕</button>
       </div>
       <p style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">
-        PIN baru akan langsung tersimpan di perangkat/browser ini tanpa perlu mengedit kode. (PIN bawaan awal: <strong>1234</strong>)
+        Password baru akan langsung tersimpan di perangkat/browser ini tanpa perlu mengedit kode. (Password bawaan awal: <strong>1234</strong>)
       </p>
 
-      <div class="pin-field-group">
-        <label for="oldPinInput">PIN Saat Ini</label>
-        <div class="pin-input-wrap">
-          <input type="text" class="pin-masked" id="oldPinInput" placeholder="Masukkan PIN lama..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" />
-          <button type="button" class="pin-eye-btn" data-toggle-target="oldPinInput" title="Tampilkan / Sembunyikan PIN">
+      <div class="password-field-group">
+        <label for="oldPasswordInput">Password Saat Ini</label>
+        <div class="password-input-wrap">
+          <input type="text" class="password-masked" id="oldPasswordInput" placeholder="Masukkan Password lama..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" />
+          <button type="button" class="password-eye-btn" data-toggle-target="oldPasswordInput" title="Tampilkan / Sembunyikan Password">
             <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
               <circle cx="12" cy="12" r="3"></circle>
@@ -1653,11 +1730,11 @@
         </div>
       </div>
 
-      <div class="pin-field-group">
-        <label for="newPinInput">PIN Baru (minimal 4 karakter)</label>
-        <div class="pin-input-wrap">
-          <input type="text" class="pin-masked" id="newPinInput" placeholder="Masukkan PIN baru..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" />
-          <button type="button" class="pin-eye-btn" data-toggle-target="newPinInput" title="Tampilkan / Sembunyikan PIN">
+      <div class="password-field-group">
+        <label for="newPasswordInput">Password Baru (minimal 4 karakter)</label>
+        <div class="password-input-wrap">
+          <input type="text" class="password-masked" id="newPasswordInput" placeholder="Masukkan Password baru..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" />
+          <button type="button" class="password-eye-btn" data-toggle-target="newPasswordInput" title="Tampilkan / Sembunyikan Password">
             <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
               <circle cx="12" cy="12" r="3"></circle>
@@ -1670,11 +1747,11 @@
         </div>
       </div>
 
-      <div class="pin-field-group">
-        <label for="confirmPinInput">Konfirmasi PIN Baru</label>
-        <div class="pin-input-wrap">
-          <input type="text" class="pin-masked" id="confirmPinInput" placeholder="Ulangi PIN baru..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" />
-          <button type="button" class="pin-eye-btn" data-toggle-target="confirmPinInput" title="Tampilkan / Sembunyikan PIN">
+      <div class="password-field-group">
+        <label for="confirmPasswordInput">Konfirmasi Password Baru</label>
+        <div class="password-input-wrap">
+          <input type="text" class="password-masked" id="confirmPasswordInput" placeholder="Ulangi Password baru..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" />
+          <button type="button" class="password-eye-btn" data-toggle-target="confirmPasswordInput" title="Tampilkan / Sembunyikan Password">
             <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
               <circle cx="12" cy="12" r="3"></circle>
@@ -1687,26 +1764,31 @@
         </div>
       </div>
 
-      <div class="pin-error-msg" id="changePinError"></div>
+      <div class="password-error-msg" id="changePasswordError"></div>
       <div class="modal-actions">
-        <button class="btn-dark-pill" style="flex:1" id="changePinCancelBtn">Batal</button>
-        <button class="btn-amber-pill" style="flex:1" id="changePinSaveBtn">Simpan PIN</button>
+        <button class="btn-dark-pill" style="flex:1" id="changePasswordCancelBtn">Batal</button>
+        <button class="btn-amber-pill" style="flex:1" id="changePasswordSaveBtn">Simpan Password</button>
       </div>
     </div>
   </div>
+
+  <!-- Wadah Notifikasi Toast Scan Baru -->
+  <div class="scan-toast-wrap" id="scanToastWrap"></div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxs1AxOTzSIe1KabjGudd1zxkFmx7klo7Fp4LVDNYXfoHsz2bw6zDN9xnnyStMnStQq/exec";
-    const DEFAULT_ADMIN_PIN = "1234";
+    const DEFAULT_ADMIN_PASSWORD = "1234";
 
-    function getAdminPin() {
-      return localStorage.getItem('rfid-admin-pin') || DEFAULT_ADMIN_PIN;
+    function getAdminPassword() {
+      return localStorage.getItem('rfid-admin-password') || localStorage.getItem('rfid-admin-pin') || DEFAULT_ADMIN_PASSWORD;
     }
 
     let allRecords = [];
     let currentFiltered = [];
     let statusFilter = 'all';
     let isBusy = false;
+    let isFirstLoad = true;
+    let lastKnownCount = 0;
 
     let customBarStart = localStorage.getItem('rfid-bar-start');
     let customBarEnd = localStorage.getItem('rfid-bar-end');
@@ -1729,8 +1811,8 @@
     const botMessageEl = document.getElementById('botMessage');
     const systemModal = document.getElementById('systemModal');
     const exportModal = document.getElementById('exportModal');
-    const pinPromptModal = document.getElementById('pinPromptModal');
-    const changePinModal = document.getElementById('changePinModal');
+    const passwordPromptModal = document.getElementById('passwordPromptModal');
+    const changePasswordModal = document.getElementById('changePasswordModal');
 
     for (let h = 0; h <= 23; h++) {
       const label = `${String(h).padStart(2, '0')}:00`;
@@ -1784,38 +1866,38 @@
       showFeedback('Rentang jam aktivitas dikembalikan ke mode otomatis.', 'info');
     });
 
-    // --- Custom PIN Masking (100% langsung titik di HP tanpa jeda huruf) ---
-    function syncPinInputDisplay(inputEl) {
+    // --- Custom Password Masking (100% langsung titik di HP tanpa jeda huruf) ---
+    function syncPasswordInputDisplay(inputEl) {
       const realVal = inputEl.dataset.realValue || '';
-      const isMasked = inputEl.classList.contains('pin-masked');
+      const isMasked = inputEl.classList.contains('password-masked');
       inputEl.value = isMasked ? '•'.repeat(realVal.length) : realVal;
     }
 
-    function getPinInputValue(inputEl) {
+    function getPasswordInputValue(inputEl) {
       return (inputEl.dataset.realValue || '').trim();
     }
 
-    function clearPinInput(inputEl) {
+    function clearPasswordInput(inputEl) {
       inputEl.dataset.realValue = '';
       inputEl.value = '';
-      resetPinInputVisibility(inputEl);
+      resetPasswordInputVisibility(inputEl);
     }
 
-    function resetPinInputVisibility(inputEl) {
-      inputEl.classList.add('pin-masked');
-      const btn = document.querySelector(`.pin-eye-btn[data-toggle-target="${inputEl.id}"]`);
+    function resetPasswordInputVisibility(inputEl) {
+      inputEl.classList.add('password-masked');
+      const btn = document.querySelector(`.password-eye-btn[data-toggle-target="${inputEl.id}"]`);
       if (btn) {
         btn.querySelector('.eye-open').style.display = 'block';
         btn.querySelector('.eye-closed').style.display = 'none';
       }
-      syncPinInputDisplay(inputEl);
+      syncPasswordInputDisplay(inputEl);
     }
 
-    document.querySelectorAll('.pin-input-wrap input').forEach(input => {
+    document.querySelectorAll('.password-input-wrap input').forEach(input => {
       input.dataset.realValue = '';
 
       input.addEventListener('input', () => {
-        const isMasked = input.classList.contains('pin-masked');
+        const isMasked = input.classList.contains('password-masked');
         if (!isMasked) {
           input.dataset.realValue = input.value;
           return;
@@ -1835,19 +1917,64 @@
       });
     });
 
-    document.querySelectorAll('.pin-eye-btn').forEach(btn => {
+    document.querySelectorAll('.password-eye-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const targetId = btn.dataset.toggleTarget;
         const input = document.getElementById(targetId);
         if (!input) return;
-        const isHidden = input.classList.contains('pin-masked');
-        input.classList.toggle('pin-masked', !isHidden);
+        const isHidden = input.classList.contains('password-masked');
+        input.classList.toggle('password-masked', !isHidden);
         btn.querySelector('.eye-open').style.display = isHidden ? 'none' : 'block';
         btn.querySelector('.eye-closed').style.display = isHidden ? 'block' : 'none';
-        syncPinInputDisplay(input);
+        syncPasswordInputDisplay(input);
         input.focus();
       });
     });
+
+    // --- Notifikasi Toast & Suara Saat Ada Scan Baru ---
+    function playScanSound(isLate = false) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(isLate ? 520 : 880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(isLate ? 420 : 1320, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.28);
+      } catch (e) {}
+    }
+
+    function showScanToast(record) {
+      const wrap = document.getElementById('scanToastWrap');
+      if (!wrap || !record) return;
+      const isLate = record.status === 'Terlambat';
+
+      const toast = document.createElement('div');
+      toast.className = `scan-toast ${isLate ? 'late' : ''}`;
+      toast.innerHTML = `
+        <div class="toast-icon">${isLate ? '⏰' : '✅'}</div>
+        <div class="toast-content">
+          <strong>${record.nama} baru saja absen!</strong>
+          <span>${record.prodi} • ${record.jam} WIB (${record.status})</span>
+        </div>
+      `;
+      wrap.appendChild(toast);
+
+      playScanSound(isLate);
+      setBotSpeech(`${record.nama} baru saja melakukan scan (${record.status}).`);
+
+      setTimeout(() => {
+        toast.classList.add('hide');
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
 
     // --- Smooth Scroll Helper ---
     let scrollAnimId = null;
@@ -1925,118 +2052,118 @@
     window.addEventListener('resize', () => moveNavIndicator(document.querySelector('.side-top .nav-btn.active')));
     moveNavIndicator(document.querySelector('.side-top .nav-btn.active'));
 
-    // --- Verifikasi PIN Admin ---
+    // --- Verifikasi Password Admin ---
     function isAdminUnlocked() {
       return sessionStorage.getItem('rfid-admin-unlocked') === 'true';
     }
 
-    let pinResolve = null;
-    const pinPromptInput = document.getElementById('pinPromptInput');
-    const pinPromptError = document.getElementById('pinPromptError');
-    const pinPromptDesc = document.getElementById('pinPromptDesc');
+    let passwordResolve = null;
+    const passwordPromptInput = document.getElementById('passwordPromptInput');
+    const passwordPromptError = document.getElementById('passwordPromptError');
+    const passwordPromptDesc = document.getElementById('passwordPromptDesc');
 
-    function closePinPrompt(result = false) {
-      pinPromptModal.classList.remove('open');
-      if (pinResolve) {
-        const resFn = pinResolve;
-        pinResolve = null;
+    function closePasswordPrompt(result = false) {
+      passwordPromptModal.classList.remove('open');
+      if (passwordResolve) {
+        const resFn = passwordResolve;
+        passwordResolve = null;
         resFn(result);
       }
     }
 
-    function submitPinPrompt() {
-      const val = getPinInputValue(pinPromptInput);
-      if (val === getAdminPin()) {
+    function submitPasswordPrompt() {
+      const val = getPasswordInputValue(passwordPromptInput);
+      if (val === getAdminPassword()) {
         sessionStorage.setItem('rfid-admin-unlocked', 'true');
         updateModalInfo();
         showFeedback('Akses admin terbuka untuk sesi ini.', 'success');
-        closePinPrompt(true);
+        closePasswordPrompt(true);
       } else {
-        pinPromptError.textContent = 'PIN salah! Silakan coba lagi.';
-        pinPromptInput.select();
+        passwordPromptError.textContent = 'Password salah! Silakan coba lagi.';
+        passwordPromptInput.select();
       }
     }
 
-    function verifyAdminPin(actionLabel = 'melakukan aksi ini') {
+    function verifyAdminPassword(actionLabel = 'melakukan aksi ini') {
       if (isAdminUnlocked()) return Promise.resolve(true);
-      pinPromptDesc.textContent = `Masukkan PIN Admin untuk ${actionLabel}.`;
-      clearPinInput(pinPromptInput);
-      pinPromptError.textContent = '';
-      pinPromptModal.classList.add('open');
-      setTimeout(() => pinPromptInput.focus(), 60);
+      passwordPromptDesc.textContent = `Masukkan Password Admin untuk ${actionLabel}.`;
+      clearPasswordInput(passwordPromptInput);
+      passwordPromptError.textContent = '';
+      passwordPromptModal.classList.add('open');
+      setTimeout(() => passwordPromptInput.focus(), 60);
       return new Promise(resolve => {
-        pinResolve = resolve;
+        passwordResolve = resolve;
       });
     }
 
-    document.getElementById('pinPromptSubmitBtn').addEventListener('click', submitPinPrompt);
-    document.getElementById('pinPromptCancelBtn').addEventListener('click', () => closePinPrompt(false));
-    document.getElementById('closePinPromptModal').addEventListener('click', () => closePinPrompt(false));
-    pinPromptModal.addEventListener('click', (e) => {
-      if (e.target === pinPromptModal) closePinPrompt(false);
+    document.getElementById('passwordPromptSubmitBtn').addEventListener('click', submitPasswordPrompt);
+    document.getElementById('passwordPromptCancelBtn').addEventListener('click', () => closePasswordPrompt(false));
+    document.getElementById('closePasswordPromptModal').addEventListener('click', () => closePasswordPrompt(false));
+    passwordPromptModal.addEventListener('click', (e) => {
+      if (e.target === passwordPromptModal) closePasswordPrompt(false);
     });
-    pinPromptInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') submitPinPrompt();
+    passwordPromptInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submitPasswordPrompt();
     });
 
-    // --- Ganti PIN Admin ---
-    const oldPinInput = document.getElementById('oldPinInput');
-    const newPinInput = document.getElementById('newPinInput');
-    const confirmPinInput = document.getElementById('confirmPinInput');
-    const changePinError = document.getElementById('changePinError');
+    // --- Ganti Password Admin ---
+    const oldPasswordInput = document.getElementById('oldPasswordInput');
+    const newPasswordInput = document.getElementById('newPasswordInput');
+    const confirmPasswordInput = document.getElementById('confirmPasswordInput');
+    const changePasswordError = document.getElementById('changePasswordError');
 
-    function openChangePinModal() {
+    function openChangePasswordModal() {
       systemModal.classList.remove('open');
-      clearPinInput(oldPinInput);
-      clearPinInput(newPinInput);
-      clearPinInput(confirmPinInput);
-      changePinError.textContent = '';
-      changePinModal.classList.add('open');
-      setTimeout(() => oldPinInput.focus(), 60);
+      clearPasswordInput(oldPasswordInput);
+      clearPasswordInput(newPasswordInput);
+      clearPasswordInput(confirmPasswordInput);
+      changePasswordError.textContent = '';
+      changePasswordModal.classList.add('open');
+      setTimeout(() => oldPasswordInput.focus(), 60);
     }
 
-    function closeChangePinModalFn() {
-      changePinModal.classList.remove('open');
+    function closeChangePasswordModalFn() {
+      changePasswordModal.classList.remove('open');
     }
 
-    document.getElementById('modalChangePinBtn').addEventListener('click', openChangePinModal);
-    document.getElementById('closeChangePinModal').addEventListener('click', closeChangePinModalFn);
-    document.getElementById('changePinCancelBtn').addEventListener('click', closeChangePinModalFn);
-    changePinModal.addEventListener('click', (e) => {
-      if (e.target === changePinModal) closeChangePinModalFn();
+    document.getElementById('modalChangePasswordBtn').addEventListener('click', openChangePasswordModal);
+    document.getElementById('closeChangePasswordModal').addEventListener('click', closeChangePasswordModalFn);
+    document.getElementById('changePasswordCancelBtn').addEventListener('click', closeChangePasswordModalFn);
+    changePasswordModal.addEventListener('click', (e) => {
+      if (e.target === changePasswordModal) closeChangePasswordModalFn();
     });
 
-    document.getElementById('changePinSaveBtn').addEventListener('click', () => {
-      const oldPin = getPinInputValue(oldPinInput);
-      const newPin = getPinInputValue(newPinInput);
-      const confirmPin = getPinInputValue(confirmPinInput);
+    document.getElementById('changePasswordSaveBtn').addEventListener('click', () => {
+      const oldPassword = getPasswordInputValue(oldPasswordInput);
+      const newPassword = getPasswordInputValue(newPasswordInput);
+      const confirmPassword = getPasswordInputValue(confirmPasswordInput);
 
-      if (oldPin !== getAdminPin()) {
-        changePinError.textContent = 'PIN saat ini salah!';
-        oldPinInput.focus();
+      if (oldPassword !== getAdminPassword()) {
+        changePasswordError.textContent = 'Password saat ini salah!';
+        oldPasswordInput.focus();
         return;
       }
-      if (newPin.length < 4) {
-        changePinError.textContent = 'PIN baru minimal 4 karakter.';
-        newPinInput.focus();
+      if (newPassword.length < 4) {
+        changePasswordError.textContent = 'Password baru minimal 4 karakter.';
+        newPasswordInput.focus();
         return;
       }
-      if (newPin !== confirmPin) {
-        changePinError.textContent = 'Konfirmasi PIN baru tidak cocok.';
-        confirmPinInput.focus();
+      if (newPassword !== confirmPassword) {
+        changePasswordError.textContent = 'Konfirmasi Password baru tidak cocok.';
+        confirmPasswordInput.focus();
         return;
       }
 
-      localStorage.setItem('rfid-admin-pin', newPin);
+      localStorage.setItem('rfid-admin-password', newPassword);
       sessionStorage.setItem('rfid-admin-unlocked', 'true');
-      closeChangePinModalFn();
+      closeChangePasswordModalFn();
       updateModalInfo();
-      showFeedback('PIN Admin berhasil diperbarui!', 'success');
-      setBotSpeech('PIN Admin baru sudah berhasil disimpan di perangkat ini.');
+      showFeedback('Password Admin berhasil diperbarui!', 'success');
+      setBotSpeech('Password Admin baru sudah berhasil disimpan di perangkat ini.');
     });
 
-    confirmPinInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') document.getElementById('changePinSaveBtn').click();
+    confirmPasswordInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('changePasswordSaveBtn').click();
     });
 
     // Batas waktu keterlambatan
@@ -2044,7 +2171,7 @@
     lateThresholdInput.value = lateThreshold;
 
     lateThresholdInput.addEventListener('change', async () => {
-      const ok = await verifyAdminPin('mengubah batas waktu telat');
+      const ok = await verifyAdminPassword('mengubah batas waktu telat');
       if (!ok) {
         lateThresholdInput.value = lateThreshold;
         return;
@@ -2090,7 +2217,7 @@
       const unlocked = isAdminUnlocked();
       const adminStatusEl = document.getElementById('modalAdminStatus');
       const lockBtn = document.getElementById('modalLockAdminBtn');
-      adminStatusEl.textContent = unlocked ? 'Terbuka (Admin)' : 'Terkunci (PIN)';
+      adminStatusEl.textContent = unlocked ? 'Terbuka (Admin)' : 'Terkunci (Password)';
       adminStatusEl.style.color = unlocked ? 'var(--emerald-bright)' : 'var(--amber)';
       lockBtn.style.display = unlocked ? 'block' : 'none';
     }
@@ -2162,8 +2289,8 @@
       if (e.key === 'Escape') {
         systemModal.classList.remove('open');
         exportModal.classList.remove('open');
-        closePinPrompt(false);
-        closeChangePinModalFn();
+        closePasswordPrompt(false);
+        closeChangePasswordModalFn();
       }
     });
 
@@ -2177,7 +2304,7 @@
     const botLines = [
       () => `${getTimeGreeting()} Sistem aktif dan siap memantau absensi secara real-time.`,
       () => `Batas keterlambatan saat ini pukul ${lateThreshold} WIB. Klik Dashboard Absensi di kiri atas untuk pengaturan.`,
-      () => 'PIN Admin sekarang bisa diganti langsung dari menu Status & Pengaturan Sistem!',
+      () => 'Password Admin sekarang bisa diganti langsung dari menu Status & Pengaturan Sistem!',
       () => 'Rentang jam di grafik Aktivitas per Jam bisa diatur manual atau mode Auto.'
     ];
     let botIdx = 0;
@@ -2517,7 +2644,7 @@
     async function deleteRecord(index, btnEl) {
       const target = allRecords[index];
       if (!target) return;
-      const ok = await verifyAdminPin('menghapus data');
+      const ok = await verifyAdminPassword('menghapus data');
       if (!ok) return;
       if (!confirm(`Yakin ingin menghapus permanen "${target.nama}"?`)) return;
 
@@ -2532,6 +2659,7 @@
         const result = await res.json();
         if (result.status === 'success') {
           allRecords.splice(index, 1);
+          lastKnownCount = allRecords.length;
           applyFilter();
           updateTimestamp();
           showFeedback(`"${target.nama}" berhasil dihapus!`, 'success');
@@ -2555,7 +2683,7 @@
 
     async function clearAllRecords() {
       if (allRecords.length === 0) return showFeedback('Data sudah kosong.', 'info');
-      const ok = await verifyAdminPin('menghapus semua data');
+      const ok = await verifyAdminPassword('menghapus semua data');
       if (!ok) return;
       if (!confirm('PERINGATAN: Ini akan menghapus SEMUA data absensi secara permanen. Lanjutkan?')) return;
 
@@ -2565,6 +2693,7 @@
         const result = await res.json();
         if (result.status === 'success') {
           allRecords = [];
+          lastKnownCount = 0;
           applyFilter();
           updateTimestamp();
           showFeedback('Semua data berhasil dihapus!', 'success');
@@ -2608,7 +2737,18 @@
         if (!res.ok) throw new Error('Network error');
         const json = await res.json();
         const rows = Array.isArray(json) ? json : (json.data || []);
-        allRecords = rows.map(normalizeRecord);
+        const newRecords = rows.map(normalizeRecord);
+
+        // Deteksi jika ada data scan baru masuk (bukan saat pertama kali buka halaman)
+        if (!isFirstLoad && newRecords.length > lastKnownCount) {
+          const latestRecord = newRecords[newRecords.length - 1];
+          showScanToast(latestRecord);
+        }
+
+        isFirstLoad = false;
+        lastKnownCount = newRecords.length;
+        allRecords = newRecords;
+
         statusText.textContent = '● ONLINE';
         statusText.classList.remove('offline');
         applyFilter();
