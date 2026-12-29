@@ -1169,10 +1169,6 @@
       font-weight: 400;
       color: var(--muted);
     }
-    .pin-input-wrap input.pin-masked {
-      -webkit-text-security: disc;
-      text-security: disc;
-    }
     .pin-eye-btn {
       border: none;
       background: transparent;
@@ -1788,7 +1784,23 @@
       showFeedback('Rentang jam aktivitas dikembalikan ke mode otomatis.', 'info');
     });
 
-    // --- Toggle Lihat / Sembunyikan PIN (Ikon Mata - Langsung Titik) ---
+    // --- Custom PIN Masking (100% langsung titik di HP tanpa jeda huruf) ---
+    function syncPinInputDisplay(inputEl) {
+      const realVal = inputEl.dataset.realValue || '';
+      const isMasked = inputEl.classList.contains('pin-masked');
+      inputEl.value = isMasked ? '•'.repeat(realVal.length) : realVal;
+    }
+
+    function getPinInputValue(inputEl) {
+      return (inputEl.dataset.realValue || '').trim();
+    }
+
+    function clearPinInput(inputEl) {
+      inputEl.dataset.realValue = '';
+      inputEl.value = '';
+      resetPinInputVisibility(inputEl);
+    }
+
     function resetPinInputVisibility(inputEl) {
       inputEl.classList.add('pin-masked');
       const btn = document.querySelector(`.pin-eye-btn[data-toggle-target="${inputEl.id}"]`);
@@ -1796,7 +1808,32 @@
         btn.querySelector('.eye-open').style.display = 'block';
         btn.querySelector('.eye-closed').style.display = 'none';
       }
+      syncPinInputDisplay(inputEl);
     }
+
+    document.querySelectorAll('.pin-input-wrap input').forEach(input => {
+      input.dataset.realValue = '';
+
+      input.addEventListener('input', () => {
+        const isMasked = input.classList.contains('pin-masked');
+        if (!isMasked) {
+          input.dataset.realValue = input.value;
+          return;
+        }
+
+        const oldReal = input.dataset.realValue || '';
+        const newVal = input.value;
+
+        if (newVal.length > oldReal.length) {
+          const added = newVal.replace(/•/g, '');
+          input.dataset.realValue = oldReal + added;
+        } else if (newVal.length < oldReal.length) {
+          input.dataset.realValue = oldReal.slice(0, newVal.length);
+        }
+
+        input.value = '•'.repeat(input.dataset.realValue.length);
+      });
+    });
 
     document.querySelectorAll('.pin-eye-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1807,6 +1844,7 @@
         input.classList.toggle('pin-masked', !isHidden);
         btn.querySelector('.eye-open').style.display = isHidden ? 'none' : 'block';
         btn.querySelector('.eye-closed').style.display = isHidden ? 'block' : 'none';
+        syncPinInputDisplay(input);
         input.focus();
       });
     });
@@ -1907,7 +1945,7 @@
     }
 
     function submitPinPrompt() {
-      const val = pinPromptInput.value.trim();
+      const val = getPinInputValue(pinPromptInput);
       if (val === getAdminPin()) {
         sessionStorage.setItem('rfid-admin-unlocked', 'true');
         updateModalInfo();
@@ -1922,9 +1960,8 @@
     function verifyAdminPin(actionLabel = 'melakukan aksi ini') {
       if (isAdminUnlocked()) return Promise.resolve(true);
       pinPromptDesc.textContent = `Masukkan PIN Admin untuk ${actionLabel}.`;
-      pinPromptInput.value = '';
+      clearPinInput(pinPromptInput);
       pinPromptError.textContent = '';
-      resetPinInputVisibility(pinPromptInput);
       pinPromptModal.classList.add('open');
       setTimeout(() => pinPromptInput.focus(), 60);
       return new Promise(resolve => {
@@ -1950,13 +1987,10 @@
 
     function openChangePinModal() {
       systemModal.classList.remove('open');
-      oldPinInput.value = '';
-      newPinInput.value = '';
-      confirmPinInput.value = '';
+      clearPinInput(oldPinInput);
+      clearPinInput(newPinInput);
+      clearPinInput(confirmPinInput);
       changePinError.textContent = '';
-      resetPinInputVisibility(oldPinInput);
-      resetPinInputVisibility(newPinInput);
-      resetPinInputVisibility(confirmPinInput);
       changePinModal.classList.add('open');
       setTimeout(() => oldPinInput.focus(), 60);
     }
@@ -1973,9 +2007,9 @@
     });
 
     document.getElementById('changePinSaveBtn').addEventListener('click', () => {
-      const oldPin = oldPinInput.value.trim();
-      const newPin = newPinInput.value.trim();
-      const confirmPin = confirmPinInput.value.trim();
+      const oldPin = getPinInputValue(oldPinInput);
+      const newPin = getPinInputValue(newPinInput);
+      const confirmPin = getPinInputValue(confirmPinInput);
 
       if (oldPin !== getAdminPin()) {
         changePinError.textContent = 'PIN saat ini salah!';
