@@ -54,6 +54,19 @@
       --radius-xl: 24px;
       --radius-lg: 18px;
       --radius-md: 14px;
+
+      /* Variabel Tema Kartu RFID (Dark Mode) */
+      --rfid-stack-1: linear-gradient(135deg, rgba(194, 65, 12, 0.55), rgba(67, 20, 7, 0.7));
+      --rfid-stack-2: linear-gradient(135deg, rgba(234, 88, 12, 0.65), rgba(28, 16, 12, 0.85));
+      --rfid-stack-border: rgba(255, 255, 255, 0.14);
+      --rfid-card-bg: linear-gradient(135deg, #271b16 0%, #140f0d 100%);
+      --rfid-card-border: rgba(255, 255, 255, 0.18);
+      --rfid-card-shadow: 0 20px 36px rgba(0, 0, 0, 0.35);
+      --rfid-card-top: #fed7aa;
+      --rfid-card-name: #ffffff;
+      --rfid-card-nim: #a8a29e;
+      --chip-bg: linear-gradient(135deg, #d6d3d1, #78716c);
+      --chip-border: rgba(255, 255, 255, 0.45);
     }
 
     /* Light Mode Theme */
@@ -94,6 +107,19 @@
       --chart-label: #78716c;
       --grid-line: rgba(28, 25, 23, 0.08);
       --tooltip-bg: rgba(28, 25, 23, 0.94);
+
+      /* Variabel Tema Kartu RFID (Light Mode) */
+      --rfid-stack-1: linear-gradient(135deg, rgba(251, 146, 60, 0.35), rgba(254, 215, 170, 0.7));
+      --rfid-stack-2: linear-gradient(135deg, rgba(249, 115, 22, 0.28), rgba(255, 237, 213, 0.9));
+      --rfid-stack-border: rgba(234, 88, 12, 0.18);
+      --rfid-card-bg: linear-gradient(135deg, #ffffff 0%, #fff7ed 100%);
+      --rfid-card-border: rgba(234, 88, 12, 0.24);
+      --rfid-card-shadow: 0 18px 34px rgba(28, 25, 23, 0.1);
+      --rfid-card-top: #c2410c;
+      --rfid-card-name: #1c1917;
+      --rfid-card-nim: #78716c;
+      --chip-bg: linear-gradient(135deg, #fde68a, #d97706);
+      --chip-border: rgba(180, 83, 9, 0.35);
     }
 
     html {
@@ -146,13 +172,13 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       background: var(--bg-sidebar);
       z-index: 20;
       transition: background 0.25s ease, border-color 0.25s ease;
     }
 
-    .side-top, .side-bottom {
+    .side-top {
       position: relative;
       display: flex;
       flex-direction: column;
@@ -257,6 +283,13 @@
       gap: 10px;
     }
 
+    .search-icon {
+      display: flex;
+      align-items: center;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
     .search-wrap input {
       border: none;
       background: transparent;
@@ -336,12 +369,12 @@
       width: 30px;
       height: 30px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #f97316, #fb923c);
+      background: var(--bg-hover);
+      border: 1px solid var(--border);
       display: grid;
       place-items: center;
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: #fff;
+      color: var(--text-secondary);
+      flex-shrink: 0;
     }
 
     .profile-meta { line-height: 1.15; }
@@ -703,17 +736,6 @@
 
     .right-head h3 { font-size: 0.96rem; font-weight: 700; }
 
-    .ghost-pill {
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text);
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 5px 11px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
     /* Stacked RFID Card Visual */
     .card-stack {
       position: relative;
@@ -727,19 +749,20 @@
       right: 14px;
       height: 120px;
       border-radius: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid var(--rfid-stack-border);
+      transition: background 0.25s ease, border-color 0.25s ease;
     }
 
     .stack-back-1 {
       top: 0;
       left: 26px;
       right: 26px;
-      background: linear-gradient(135deg, rgba(194, 65, 12, 0.55), rgba(67, 20, 7, 0.7));
+      background: var(--rfid-stack-1);
     }
 
     .stack-back-2 {
       top: 16px;
-      background: linear-gradient(135deg, rgba(234, 88, 12, 0.65), rgba(28, 16, 12, 0.85));
+      background: var(--rfid-stack-2);
     }
 
     .rfid-front-card {
@@ -750,12 +773,13 @@
       height: 144px;
       border-radius: 20px;
       padding: 18px;
-      background: linear-gradient(135deg, #271b16 0%, #140f0d 100%);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: var(--rfid-card-bg);
+      border: 1px solid var(--rfid-card-border);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      box-shadow: 0 20px 36px rgba(0, 0, 0, 0.35);
+      box-shadow: var(--rfid-card-shadow);
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     .card-top-row {
@@ -765,15 +789,15 @@
       font-size: 0.78rem;
       font-weight: 800;
       letter-spacing: 0.08em;
-      color: #fed7aa;
+      color: var(--rfid-card-top);
     }
 
     .card-chip {
       width: 32px;
       height: 22px;
       border-radius: 6px;
-      background: linear-gradient(135deg, #d6d3d1, #78716c);
-      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: var(--chip-bg);
+      border: 1px solid var(--chip-border);
     }
 
     .card-bottom-row {
@@ -782,8 +806,8 @@
       align-items: flex-end;
     }
 
-    .card-name { font-size: 1.08rem; font-weight: 800; color: #fff; }
-    .card-nim { font-size: 0.75rem; color: #a8a29e; font-family: ui-monospace, monospace; }
+    .card-name { font-size: 1.08rem; font-weight: 800; color: var(--rfid-card-name); }
+    .card-nim { font-size: 0.75rem; color: var(--rfid-card-nim); font-family: ui-monospace, monospace; }
 
     .status-chip {
       padding: 4px 10px;
@@ -791,12 +815,12 @@
       font-size: 0.72rem;
       font-weight: 700;
       background: rgba(16, 185, 129, 0.2);
-      color: #34d399;
+      color: var(--emerald-bright);
     }
 
     .status-chip.late {
       background: rgba(245, 158, 11, 0.22);
-      color: #fbbf24;
+      color: #d97706;
     }
 
     /* Quick Action Pair Buttons */
@@ -810,7 +834,7 @@
       border: none;
       padding: 10px 12px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.2s ease;
@@ -1144,7 +1168,7 @@
     .badge-csv { background: rgba(16, 185, 129, 0.18); color: var(--emerald-bright); }
     .badge-xlsx { background: rgba(34, 197, 94, 0.18); color: #22c55e; }
     .badge-pdf { background: rgba(239, 68, 68, 0.18); color: #ef4444; }
-    .badge-json { background: rgba(249, 115, 22, 0.18); color: #fb923c; }
+    .badge-doc { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
 
     /* Responsive */
     @media (max-width: 1024px) {
@@ -1167,7 +1191,7 @@
         border-radius: 20px 20px 0 0;
         padding: 10px 14px;
       }
-      .side-top, .side-bottom { flex-direction: row; gap: 8px; }
+      .side-top { flex-direction: row; gap: 8px; }
       .logo-mark { margin-bottom: 0; width: 36px; height: 36px; }
       .sub-grid { grid-template-columns: 1fr; }
       .main-area { padding: 14px; }
@@ -1226,22 +1250,12 @@
           </svg>
         </button>
 
-        <!-- Export Laporan / Download -->
-        <button class="nav-btn" title="Export Laporan" id="sideExportBtn">
+        <!-- Unduh Data Absensi / Download -->
+        <button class="nav-btn" title="Unduh Data Absensi" id="sideExportBtn">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
             <polyline points="7 10 12 15 17 10" />
             <line x1="12" y1="15" x2="12" y2="3" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="side-bottom">
-        <!-- Refresh -->
-        <button class="nav-btn" title="Refresh" id="sideRefreshBtn">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
-            <polyline points="21 3 21 8 16 8" />
           </svg>
         </button>
       </div>
@@ -1252,7 +1266,12 @@
       <!-- Topbar -->
       <header class="topbar">
         <div class="search-wrap">
-          <span>🔍</span>
+          <span class="search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
           <input type="text" id="searchInput" placeholder="Cari nama, NIM, angkatan, atau prodi..." />
           <span class="kbd-badge">Ctrl + K</span>
         </div>
@@ -1276,10 +1295,21 @@
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
             </svg>
           </button>
-          <button class="icon-circle" id="topRefreshBtn" title="Refresh Data">↻</button>
-          <!-- Tombol RF: Info & Pengaturan Sistem -->
+          <!-- Tombol Status & Pengaturan Sistem (Ikon Monokrom Modern) -->
           <button class="profile-pill" id="systemInfoBtn" title="Lihat status koneksi & pengaturan">
-            <div class="profile-avatar">RF</div>
+            <div class="profile-avatar">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="21" x2="4" y2="14"></line>
+                <line x1="4" y1="10" x2="4" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12" y2="3"></line>
+                <line x1="20" y1="21" x2="20" y2="16"></line>
+                <line x1="20" y1="12" x2="20" y2="3"></line>
+                <line x1="1" y1="14" x2="7" y2="14"></line>
+                <line x1="9" y1="8" x2="15" y2="8"></line>
+                <line x1="17" y1="16" x2="23" y2="16"></line>
+              </svg>
+            </div>
             <div class="profile-meta">
               <strong>Dashboard Absensi</strong>
               <span id="statusText" class="offline">● MEMUAT...</span>
@@ -1334,7 +1364,7 @@
                 </div>
                 <p id="botMessage" style="margin-top:10px;">Halo! Sistem aktif dan siap memantau absensi secara real-time.</p>
               </div>
-              <button class="white-cta-btn" id="heroExportBtn">Export Laporan (PDF / Excel / CSV)</button>
+              <button class="white-cta-btn" id="heroExportBtn">Unduh Data Absensi</button>
             </div>
 
             <!-- Bar Chart Card -->
@@ -1360,13 +1390,12 @@
         <aside class="right-col">
           <div class="right-head">
             <h3>Kartu RFID Terbaru</h3>
-            <button class="ghost-pill" id="rightRefreshBtn">Refresh</button>
           </div>
 
           <div class="card-stack" id="holoCards"></div>
 
           <div class="quick-pair">
-            <button class="btn-dark-pill" id="exportBtn">↓ Export Laporan</button>
+            <button class="btn-dark-pill" id="exportBtn">↓ Unduh Data Absensi</button>
             <button class="btn-amber-pill" id="clearAllBtn">🔒 Hapus Semua</button>
           </div>
 
@@ -1421,34 +1450,38 @@
   <div class="modal-backdrop" id="exportModal">
     <div class="modal-card">
       <div class="modal-head">
-        <h3>Pilih Format Export Laporan</h3>
+        <h3>Unduh Data Absensi</h3>
         <button class="modal-close" id="closeExportModal">✕</button>
       </div>
       <p style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">
         Mengunduh <strong id="exportCountLabel" style="color:var(--text);">0 data</strong> absensi sesuai tampilan saat ini.
       </p>
       <div class="export-grid">
-        <button class="export-opt" id="optExportCSV">
-          <div class="export-opt-title">CSV <span class="export-badge badge-csv">.csv</span></div>
-          <div class="export-opt-desc">Ringan & universal untuk olah data / impor sistem.</div>
+        <button class="export-opt" id="optExportPDFLandscape">
+          <div class="export-opt-title">PDF Landscape <span class="export-badge badge-pdf">.pdf</span></div>
+          <div class="export-opt-desc">Format mendatar, ideal untuk tabel lebar siap cetak.</div>
+        </button>
+        <button class="export-opt" id="optExportPDFPortrait">
+          <div class="export-opt-title">PDF Portrait <span class="export-badge badge-pdf">.pdf</span></div>
+          <div class="export-opt-desc">Format tegak (A4 vertikal) rapi siap cetak.</div>
+        </button>
+        <button class="export-opt" id="optExportWord">
+          <div class="export-opt-title">Word / Dokumen <span class="export-badge badge-doc">.doc</span></div>
+          <div class="export-opt-desc">Dokumen rapi siap diedit di Microsoft Word / Docs.</div>
         </button>
         <button class="export-opt" id="optExportXLSX">
           <div class="export-opt-title">Excel <span class="export-badge badge-xlsx">.xlsx</span></div>
           <div class="export-opt-desc">Format standar Microsoft Excel / Google Sheets.</div>
         </button>
-        <button class="export-opt" id="optExportPDF">
-          <div class="export-opt-title">PDF <span class="export-badge badge-pdf">.pdf</span></div>
-          <div class="export-opt-desc">Laporan rapi siap cetak lengkap dengan tabel.</div>
-        </button>
-        <button class="export-opt" id="optExportJSON">
-          <div class="export-opt-title">JSON <span class="export-badge badge-json">.json</span></div>
-          <div class="export-opt-desc">Format terstruktur untuk cadangan / developer.</div>
+        <button class="export-opt" id="optExportCSV" style="grid-column: span 2;">
+          <div class="export-opt-title">CSV <span class="export-badge badge-csv">.csv</span></div>
+          <div class="export-opt-desc">Ringan & universal untuk olah data atau impor ke sistem lain.</div>
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Info Sistem (Dibuka dari tombol RF) -->
+  <!-- Modal Info Sistem -->
   <div class="modal-backdrop" id="systemModal">
     <div class="modal-card">
       <div class="modal-head">
@@ -1701,7 +1734,7 @@
       setBotSpeech('Tampilan sudah di-reset ke semua data.');
     });
 
-    // Tombol RF: Buka / Tutup Modal Status Sistem
+    // Buka / Tutup Modal Status Sistem
     function updateModalInfo() {
       document.getElementById('modalStatus').textContent = statusText.textContent.replace('● ', '');
       document.getElementById('modalTotalData').textContent = `${allRecords.length} baris`;
@@ -1798,8 +1831,8 @@
     }
     const botLines = [
       () => `${getTimeGreeting()} Sistem aktif dan siap memantau absensi secara real-time.`,
-      () => `Batas keterlambatan saat ini pukul ${lateThreshold} WIB. Klik ikon RF untuk info lengkap.`,
-      () => 'Sekarang kamu bisa export laporan ke format CSV, Excel (.xlsx), PDF, atau JSON!',
+      () => `Batas keterlambatan saat ini pukul ${lateThreshold} WIB. Klik ikon pengaturan di kanan atas untuk info lengkap.`,
+      () => 'Klik tombol Unduh Data Absensi untuk menyimpan laporan ke PDF, Word, Excel, atau CSV!',
       () => 'Rentang jam di grafik Aktivitas per Jam bisa diatur manual atau mode Auto.'
     ];
     let botIdx = 0;
@@ -1811,12 +1844,12 @@
       setBotSpeech(botLines[botIdx]());
     });
 
-    // Jam & Tanggal Lengkap
+    // Jam & Tanggal Lengkap (dengan pemisah garis vertikal)
     function updateClock() {
       const now = new Date();
       const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
       const tgl = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-      liveClock.textContent = `${tgl} • ${jam} WIB`;
+      liveClock.textContent = `${tgl} | ${jam} WIB`;
     }
     setInterval(updateClock, 1000);
     updateClock();
@@ -1831,10 +1864,10 @@
           month: 'long',
           year: 'numeric'
         });
-        return jamStr ? `${tanggalFormatted} • ${jamStr}` : tanggalFormatted;
+        return jamStr ? `${tanggalFormatted} | ${jamStr}` : tanggalFormatted;
       }
       const cleanTgl = String(tglStr).replace(/\s*GMT[+-]\d{4}.*/i, '').trim();
-      return jamStr && !cleanTgl.includes(jamStr) ? `${cleanTgl} • ${jamStr}` : cleanTgl;
+      return jamStr && !cleanTgl.includes(jamStr) ? `${cleanTgl} | ${jamStr}` : cleanTgl;
     }
 
     function formatTanggalExport(tglStr) {
@@ -2083,7 +2116,7 @@
             <div class="card-bottom-row">
               <div>
                 <div class="card-name">${latest.nama}</div>
-                <div class="card-nim">${latest.nim} • ${latest.jam} WIB</div>
+                <div class="card-nim">${latest.nim} | ${latest.jam} WIB</div>
               </div>
               <span class="status-chip ${isLate ? 'late' : ''}">${latest.status}</span>
             </div>
@@ -2247,7 +2280,7 @@
     }
 
     function getExportFilename(ext) {
-      return `absensi-rfid-${new Date().toISOString().slice(0, 10)}.${ext}`;
+      return `laporan-absensi-${new Date().toISOString().slice(0, 10)}.${ext}`;
     }
 
     function exportCSV() {
@@ -2303,21 +2336,27 @@
       showFeedback('File Excel (.xlsx) berhasil diunduh.', 'success');
     }
 
-    function exportPDF() {
+    function exportPDF(orientation = 'landscape') {
       const data = getExportDataset();
       if (data.length === 0) return showFeedback('Tidak ada data untuk diekspor.', 'error');
       if (!window.jspdf || !window.jspdf.jsPDF) {
         return showFeedback('Library PDF gagal dimuat. Periksa koneksi internet.', 'error');
       }
       const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+      const isPortrait = orientation === 'portrait';
+      const doc = new jsPDF({ orientation, unit: 'pt', format: 'a4' });
       const tglCetak = new Date().toLocaleString('id-ID');
 
+      // Judul "Laporan Absensi" Tebal (Bold) tanpa "RFID"
+      doc.setFont(undefined, 'bold');
       doc.setFontSize(16);
-      doc.text('Laporan Absensi RFID', 40, 40);
+      doc.setTextColor(20);
+      doc.text('Laporan Absensi', 40, 40);
+
+      doc.setFont(undefined, 'normal');
       doc.setFontSize(10);
       doc.setTextColor(100);
-      doc.text(`Dicetak: ${tglCetak} WIB  •  Total: ${data.length} data`, 40, 58);
+      doc.text(`Dicetak: ${tglCetak} WIB  |  Total: ${data.length} data`, 40, 58);
 
       const head = [['No', 'Nama', 'NIM', 'Angkatan', 'Program Studi', 'Jenis Kelamin', 'Tanggal', 'Jam', 'Status']];
       const body = data.map((r, i) => [
@@ -2329,62 +2368,104 @@
         head,
         body,
         theme: 'grid',
-        styles: { fontSize: 9, cellPadding: 6 },
-        headStyles: { fillColor: [234, 88, 12], textColor: 255 }
+        styles: { fontSize: isPortrait ? 7.5 : 9, cellPadding: isPortrait ? 4 : 6 },
+        headStyles: { fillColor: [234, 88, 12], textColor: 255, fontStyle: 'bold' }
       });
 
-      doc.save(getExportFilename('pdf'));
+      const labelOrientasi = isPortrait ? 'portrait' : 'landscape';
+      doc.save(`laporan-absensi-${labelOrientasi}-${new Date().toISOString().slice(0, 10)}.pdf`);
       exportModal.classList.remove('open');
-      setBotSpeech('Laporan PDF sudah berhasil diunduh!');
-      showFeedback('Laporan PDF berhasil diunduh.', 'success');
+      setBotSpeech(`Laporan PDF (${labelOrientasi}) sudah berhasil diunduh!`);
+      showFeedback(`Laporan PDF (${labelOrientasi}) berhasil diunduh.`, 'success');
     }
 
-    function exportJSON() {
+    function exportWord() {
       const data = getExportDataset();
       if (data.length === 0) return showFeedback('Tidak ada data untuk diekspor.', 'error');
-      const payload = {
-        exported_at: new Date().toISOString(),
-        total: data.length,
-        late_threshold: lateThreshold,
-        data: data.map(({ nama, nim, angkatan, prodi, jk, tanggal, jam, status }) => ({
-          nama,
-          nim,
-          angkatan,
-          prodi,
-          jk,
-          tanggal: formatTanggalExport(tanggal),
-          jam,
-          status
-        }))
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const tglCetak = new Date().toLocaleString('id-ID');
+
+      const rowsHtml = data.map((r, i) => `
+        <tr>
+          <td style="text-align:center;">${i + 1}</td>
+          <td>${r.nama}</td>
+          <td>${r.nim}</td>
+          <td style="text-align:center;">${r.angkatan}</td>
+          <td>${r.prodi}</td>
+          <td>${r.jk}</td>
+          <td>${formatTanggalExport(r.tanggal)}</td>
+          <td style="text-align:center;">${r.jam}</td>
+          <td style="text-align:center;">${r.status}</td>
+        </tr>
+      `).join('');
+
+      const htmlDoc = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="utf-8" />
+          <title>Laporan Absensi</title>
+          <style>
+            body { font-family: Calibri, Arial, sans-serif; color: #1c1917; }
+            h1 { font-size: 18pt; font-weight: bold; margin-bottom: 4px; }
+            p.meta { font-size: 10pt; color: #57534e; margin-top: 0; margin-bottom: 14px; }
+            table { border-collapse: collapse; width: 100%; font-size: 10pt; }
+            th, td { border: 1px solid #d6d3d1; padding: 6px 8px; text-align: left; }
+            th { background-color: #ea580c; color: #ffffff; font-weight: bold; text-align: center; }
+            tr:nth-child(even) td { background-color: #fafaf9; }
+          </style>
+        </head>
+        <body>
+          <h1>Laporan Absensi</h1>
+          <p class="meta">Dicetak: ${tglCetak} WIB | Total: ${data.length} data</p>
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama</th>
+                <th>NIM</th>
+                <th>Angkatan</th>
+                <th>Program Studi</th>
+                <th>Jenis Kelamin</th>
+                <th>Tanggal</th>
+                <th>Jam</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff', htmlDoc], { type: 'application/msword;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = getExportFilename('json');
+      a.download = getExportFilename('doc');
       a.click();
       URL.revokeObjectURL(url);
       exportModal.classList.remove('open');
-      setBotSpeech('File JSON sudah berhasil diunduh!');
-      showFeedback('File JSON berhasil diunduh.', 'success');
+      setBotSpeech('Dokumen Word (.doc) sudah berhasil diunduh!');
+      showFeedback('Dokumen Word (.doc) berhasil diunduh.', 'success');
     }
 
     searchInput.addEventListener('input', applyFilter);
     dateFilter.addEventListener('change', applyFilter);
-    document.getElementById('topRefreshBtn').addEventListener('click', loadData);
-    document.getElementById('rightRefreshBtn').addEventListener('click', loadData);
-    document.getElementById('sideRefreshBtn').addEventListener('click', loadData);
 
-    // Semua tombol Export membuka modal pilihan format
+    // Semua tombol Unduh Data Absensi membuka modal pilihan format
     document.getElementById('exportBtn').addEventListener('click', openExportModal);
     document.getElementById('heroExportBtn').addEventListener('click', openExportModal);
     document.getElementById('sideExportBtn').addEventListener('click', openExportModal);
 
     // Aksi di dalam modal export
-    document.getElementById('optExportCSV').addEventListener('click', exportCSV);
+    document.getElementById('optExportPDFLandscape').addEventListener('click', () => exportPDF('landscape'));
+    document.getElementById('optExportPDFPortrait').addEventListener('click', () => exportPDF('portrait'));
+    document.getElementById('optExportWord').addEventListener('click', exportWord);
     document.getElementById('optExportXLSX').addEventListener('click', exportXLSX);
-    document.getElementById('optExportPDF').addEventListener('click', exportPDF);
-    document.getElementById('optExportJSON').addEventListener('click', exportJSON);
+    document.getElementById('optExportCSV').addEventListener('click', exportCSV);
 
     document.getElementById('clearAllBtn').addEventListener('click', clearAllRecords);
     document.getElementById('tableClearBtn').addEventListener('click', clearAllRecords);
