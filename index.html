@@ -2295,7 +2295,7 @@
         const [h, m] = str.split(':');
         return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
       }
-      const match = str.match(/(\d{1,2}):(\d{2})(?::\d{2})?/);
+      const match = str.match(/(\d{1,2})[:.](\d{2})(?::\d{2})?/);
       if (match) {
         return `${String(match[1]).padStart(2, '0')}:${String(match[2]).padStart(2, '0')}`;
       }
@@ -2949,7 +2949,7 @@
       if (e.target === changePasswordModal) closeChangePasswordModalFn();
     });
 
-    document.getElementById('changePasswordSaveBtn').addEventListener('click', () => {
+    document.getElementById('changePasswordSaveBtn').addEventListener('click', async () => {
       const oldPassword = getPasswordInputValue(oldPasswordInput);
       const newPassword = getPasswordInputValue(newPasswordInput);
       const confirmPassword = getPasswordInputValue(confirmPasswordInput);
@@ -2971,7 +2971,12 @@
       }
 
       localStorage.setItem('rfid-admin-password', newPassword);
-      fetch(`${API_URL}?action=save_setting&key=adminPassword&value=${encodeURIComponent(newPassword)}`).catch(() => {});
+      try {
+        const res = await fetch(`${API_URL}?action=save_setting&key=adminPassword&value=${encodeURIComponent(newPassword)}`);
+        const json = await res.json();
+        if (json.serverTime) syncServerTime(json.serverTime);
+      } catch (e) {}
+
       sessionStorage.setItem('rfid-admin-unlocked', 'true');
       if (latestServerAdminEpoch) {
         sessionStorage.setItem(ADMIN_EPOCH_KEY, latestServerAdminEpoch);
@@ -2986,7 +2991,7 @@
       if (e.key === 'Enter') document.getElementById('changePasswordSaveBtn').click();
     });
 
-    // --- Batas waktu keterlambatan (tersinkron ke Google Sheets & selalu rapi HH:MM) ---
+    // --- Batas waktu keterlambatan (tersinkron ke Google Sheets + recalculateStatuses) ---
     let lateThreshold = formatJamBatas(localStorage.getItem('rfid-late-threshold') || '08:00');
     lateThresholdInput.value = lateThreshold;
 
@@ -2999,15 +3004,32 @@
       lateThreshold = formatJamBatas(lateThresholdInput.value || '08:00');
       lateThresholdInput.value = lateThreshold;
       localStorage.setItem('rfid-late-threshold', lateThreshold);
-      fetch(`${API_URL}?action=save_setting&key=lateThreshold&value=${encodeURIComponent(lateThreshold)}`).catch(() => {});
+
       allRecords = allRecords.map(r => ({
         ...r,
         status: tentukanStatus(r.jam)
       }));
       applyFilter();
       updateModalInfo();
-      showFeedback(`Batas keterlambatan diubah ke ${lateThreshold} WIB & disinkronkan.`, 'info');
-      setBotSpeech(`Batas waktu telat sekarang diatur ke pukul ${lateThreshold} WIB.`);
+      showFeedback(`Menyimpan batas telat ${lateThreshold} WIB & menyinkronkan sheet...`, 'info');
+
+      try {
+        const res = await fetch(`${API_URL}?action=save_setting&key=lateThreshold&value=${encodeURIComponent(lateThreshold)}`);
+        const json = await res.json();
+        if (json.serverTime) syncServerTime(json.serverTime);
+        if (json.status === 'success') {
+          const updatedCount = Number(json.updatedRows || 0);
+          showFeedback(
+            updatedCount > 0
+              ? `Batas telat diubah ke ${lateThreshold} WIB (${updatedCount} baris status di Google Sheets diperbarui).`
+              : `Batas keterlambatan diubah ke ${lateThreshold} WIB & tersinkron.`,
+            'success'
+          );
+          setBotSpeech(`Batas waktu telat sekarang diatur ke pukul ${lateThreshold} WIB.`);
+        }
+      } catch (e) {
+        showFeedback(`Batas telat diubah lokal ke ${lateThreshold} WIB, namun gagal sinkron ke server.`, 'error');
+      }
     });
 
     function updateModalInfo() {
@@ -3024,12 +3046,16 @@
       lockBtn.style.display = unlocked ? 'block' : 'none';
     }
 
-    document.getElementById('modalLockAdminBtn').addEventListener('click', () => {
+    document.getElementById('modalLockAdminBtn').addEventListener('click', async () => {
       const newEpoch = String(Date.now());
       latestServerAdminEpoch = newEpoch;
       sessionStorage.removeItem('rfid-admin-unlocked');
       sessionStorage.setItem(ADMIN_EPOCH_KEY, newEpoch);
-      fetch(`${API_URL}?action=save_setting&key=adminSessionEpoch&value=${encodeURIComponent(newEpoch)}`).catch(() => {});
+      try {
+        const res = await fetch(`${API_URL}?action=save_setting&key=adminSessionEpoch&value=${encodeURIComponent(newEpoch)}`);
+        const json = await res.json();
+        if (json.serverTime) syncServerTime(json.serverTime);
+      } catch (e) {}
       updateModalInfo();
       showFeedback('Akses admin dikunci & disinkronkan ke perangkat lain.', 'info');
       setBotSpeech('Akses admin dikunci di perangkat ini dan perangkat lain.');
@@ -3326,7 +3352,7 @@
         jk: item.jk || item.jenis_kelamin || item['Jenis Kelamin'] || '-',
         tanggal: item.tanggal || item.Tanggal || item.date || '',
         jam: String(jamVal),
-        status: tentukanStatus(jamVal)
+        status: item.status ? String(item.status) : tentukanStatus(jamVal)
       };
     }
 
