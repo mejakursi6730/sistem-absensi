@@ -1779,10 +1779,10 @@
 <body>
   <div class="app-frame">
     <!-- Left Rail Sidebar -->
-    <aside class="sidebar">
+    <aside class="sidebar" aria-label="Navigasi Samping">
       <div class="side-top">
         <!-- Foto Profil / Logo Lokal (Beda per perangkat) -->
-        <button class="logo-mark" id="profilePhotoBtn" title="Klik untuk melihat & mengatur posisi foto profil">
+        <button class="logo-mark" id="profilePhotoBtn" title="Klik untuk melihat & mengatur posisi foto profil" aria-label="Foto Profil">
           <svg id="profileDefaultIcon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
             <circle cx="12" cy="7" r="4"></circle>
@@ -1795,7 +1795,7 @@
         <div class="nav-indicator" id="navIndicator"></div>
 
         <!-- Overview / Home -->
-        <button class="nav-btn active" title="Overview" data-target="top">
+        <button class="nav-btn active" title="Overview" aria-label="Overview" data-target="top">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 10.5L12 3l9 7.5" />
             <path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10" />
@@ -1803,7 +1803,7 @@
         </button>
 
         <!-- Grafik / Analytics -->
-        <button class="nav-btn" title="Grafik" data-target="chartPanel">
+        <button class="nav-btn" title="Grafik" aria-label="Grafik" data-target="chartPanel">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="20" x2="18" y2="10" />
             <line x1="12" y1="20" x2="12" y2="4" />
@@ -1812,7 +1812,7 @@
         </button>
 
         <!-- Riwayat / Table -->
-        <button class="nav-btn" title="Riwayat" data-target="tablePanel">
+        <button class="nav-btn" title="Riwayat" aria-label="Riwayat" data-target="tablePanel">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
             <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
@@ -1822,7 +1822,7 @@
         </button>
 
         <!-- Unduh Data Absensi / Download -->
-        <button class="nav-btn" title="Unduh Data Absensi" id="sideExportBtn">
+        <button class="nav-btn" title="Unduh Data Absensi" aria-label="Unduh Data Absensi" id="sideExportBtn">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
             <polyline points="7 10 12 15 17 10" />
@@ -1859,7 +1859,7 @@
 
           <div class="clock-pill" id="liveClock">Memuat...</div>
 
-          <button class="icon-circle" id="themeToggleBtn" title="Ganti Mode Gelap / Terang">
+          <button class="icon-circle" id="themeToggleBtn" title="Ganti Mode Gelap / Terang" aria-label="Ganti Mode Gelap atau Terang">
             <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="5"></circle>
               <line x1="12" y1="1" x2="12" y2="3"></line>
@@ -1998,12 +1998,12 @@
               <span>🔒 Batas Telat:</span>
               <input type="time" id="lateThresholdInput" value="08:00" />
             </label>
-            <input type="date" id="dateFilter" class="date-input" />
+            <input type="date" id="dateFilter" class="date-input" aria-label="Filter Tanggal" />
             <button class="btn-clear-all" id="tableClearBtn">🔒 Hapus Semua Data</button>
           </div>
         </div>
 
-        <div id="feedbackBox" class="feedback"></div>
+        <div id="feedbackBox" class="feedback" role="status" aria-live="polite"></div>
 
         <div class="table-wrap">
           <table>
@@ -2030,7 +2030,7 @@
   <!-- Modal Khusus Pratinjau Foto Profil (Latar Belakang Blur + Geser & Zoom) -->
   <div class="profile-viewer-backdrop" id="profileViewerModal">
     <div class="profile-viewer-card">
-      <button class="profile-viewer-close" id="closeProfileViewer" title="Tutup">
+      <button class="profile-viewer-close" id="closeProfileViewer" title="Tutup" aria-label="Tutup">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -2090,7 +2090,7 @@
     <div class="modal-card">
       <div class="modal-head">
         <h3>Unduh Data Absensi</h3>
-        <button class="modal-close" id="closeExportModal">✕</button>
+        <button class="modal-close" id="closeExportModal" aria-label="Tutup">✕</button>
       </div>
       <p style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">
         Mengunduh <strong id="exportCountLabel" style="color:var(--text);">0 data</strong> absensi sesuai tampilan saat ini.
@@ -2125,7 +2125,7 @@
     <div class="modal-card">
       <div class="modal-head">
         <h3>Status & Pengaturan Sistem</h3>
-        <button class="modal-close" id="closeSystemModal">✕</button>
+        <button class="modal-close" id="closeSystemModal" aria-label="Tutup">✕</button>
       </div>
       <div class="modal-row">
         <span>Koneksi Server</span>
@@ -2179,7 +2179,7 @@
     <div class="modal-card" style="max-width:380px;">
       <div class="modal-head">
         <h3>Verifikasi Password Admin</h3>
-        <button class="modal-close" id="closePasswordPromptModal">✕</button>
+        <button class="modal-close" id="closePasswordPromptModal" aria-label="Tutup">✕</button>
       </div>
       <p id="passwordPromptDesc" style="font-size:0.82rem;color:var(--muted);margin-bottom:14px;">
         Masukkan Password Admin untuk melanjutkan aksi ini.
@@ -2213,7 +2213,7 @@
     <div class="modal-card" style="max-width:400px;">
       <div class="modal-head">
         <h3>Ganti Password Admin</h3>
-        <button class="modal-close" id="closeChangePasswordModal">✕</button>
+        <button class="modal-close" id="closeChangePasswordModal" aria-label="Tutup">✕</button>
       </div>
       <p style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">
         Password baru akan otomatis tersimpan di Google Sheets &amp; tersinkron di semua perangkat. (Password bawaan awal: <strong>1234</strong>)
@@ -2279,13 +2279,22 @@
   </div>
 
   <!-- Wadah Notifikasi Toast Scan Baru -->
-  <div class="scan-toast-wrap" id="scanToastWrap"></div>
+  <div class="scan-toast-wrap" id="scanToastWrap" aria-live="polite"></div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxs1AxOTzSIe1KabjGudd1zxkFmx7klo7Fp4LVDNYXfoHsz2bw6zDN9xnnyStMnStQq/exec";
     const DEFAULT_ADMIN_PASSWORD = "1234";
     const ADMIN_EPOCH_KEY = "rfid-admin-epoch";
     let latestServerAdminEpoch = "";
+
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     // --- Helper Bersihkan Format Jam Batas Telat ---
     function formatJamBatas(val) {
@@ -2314,6 +2323,22 @@
       return String(val).trim();
     }
 
+    function normalizeDateKey(tglStr) {
+      if (!tglStr) return '';
+      const raw = String(tglStr).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+      const isoMatch = raw.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (isoMatch) return isoMatch[1];
+      const parsed = new Date(raw);
+      if (!isNaN(parsed.getTime())) {
+        const y = parsed.getFullYear();
+        const m = String(parsed.getMonth() + 1).padStart(2, '0');
+        const d = String(parsed.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+      return raw;
+    }
+
     // --- Sinkronisasi Jam Real-Time Server Google ---
     let serverTimeOffset = 0;
 
@@ -2338,6 +2363,7 @@
     let statusFilter = 'all';
     let mainChartType = localStorage.getItem('rfid-main-chart-type') || 'area';
     let isBusy = false;
+    let isFetching = false;
     let isFirstLoad = true;
     let lastKnownCount = 0;
 
@@ -2528,8 +2554,8 @@
       toast.innerHTML = `
         <div class="toast-icon">${isLate ? '⏰' : '✅'}</div>
         <div class="toast-content">
-          <strong>${record.nama} baru saja absen!</strong>
-          <span>${record.prodi} • ${record.jamAsli || record.jam} WIB (${record.status})</span>
+          <strong>${escapeHtml(record.nama)} baru saja absen!</strong>
+          <span>${escapeHtml(record.prodi)} • ${escapeHtml(record.jamAsli || record.jam)} WIB (${escapeHtml(record.status)})</span>
         </div>
       `;
       wrap.appendChild(toast);
@@ -2583,11 +2609,19 @@
 
     // --- Sliding Nav Indicator ---
     const navIndicator = document.getElementById('navIndicator');
-    const navButtons = document.querySelectorAll('.side-top .nav-btn');
+    const navButtons = document.querySelectorAll('.side-top .nav-btn[data-target]');
 
     function moveNavIndicator(activeBtn) {
       if (!activeBtn || !navIndicator) return;
       navIndicator.style.transform = `translate(${activeBtn.offsetLeft}px, ${activeBtn.offsetTop}px)`;
+    }
+
+    function setActiveNavByTarget(target) {
+      const targetBtn = document.querySelector(`.side-top .nav-btn[data-target="${target}"]`);
+      if (!targetBtn) return;
+      navButtons.forEach(b => b.classList.remove('active'));
+      targetBtn.classList.add('active');
+      moveNavIndicator(targetBtn);
     }
 
     navButtons.forEach(btn => {
@@ -2606,12 +2640,7 @@
     });
 
     document.getElementById('seeAllBtn').addEventListener('click', () => {
-      const tableBtn = document.querySelector('.side-top .nav-btn[data-target="tablePanel"]');
-      if (tableBtn) {
-        navButtons.forEach(b => b.classList.remove('active'));
-        tableBtn.classList.add('active');
-        moveNavIndicator(tableBtn);
-      }
+      setActiveNavByTarget('tablePanel');
       smoothScrollToElement(document.getElementById('tablePanel'));
     });
 
@@ -3085,12 +3114,13 @@
       if (e.target === systemModal) systemModal.classList.remove('open');
     });
     document.getElementById('modalSyncNowBtn').addEventListener('click', async () => {
-      await loadData();
+      await loadData(true);
       updateModalInfo();
       showFeedback('Data berhasil disinkronkan!', 'success');
     });
     document.getElementById('modalJumpLateBtn').addEventListener('click', () => {
       systemModal.classList.remove('open');
+      setActiveNavByTarget('tablePanel');
       smoothScrollToElement(document.getElementById('tablePanel'));
       setTimeout(() => lateThresholdInput.focus(), 680);
     });
@@ -3471,6 +3501,7 @@
         });
         dot.addEventListener('mouseleave', () => tooltip.classList.remove('show'));
         dot.addEventListener('click', () => {
+          setActiveNavByTarget('tablePanel');
           smoothScrollToElement(document.getElementById('tablePanel'));
         });
       });
@@ -3522,7 +3553,10 @@
           tooltip.classList.add('show');
         });
         g.addEventListener('mouseleave', () => tooltip.classList.remove('show'));
-        g.addEventListener('click', () => smoothScrollToElement(document.getElementById('tablePanel')));
+        g.addEventListener('click', () => {
+          setActiveNavByTarget('tablePanel');
+          smoothScrollToElement(document.getElementById('tablePanel'));
+        });
       });
     }
 
@@ -3610,13 +3644,13 @@
           <div class="stack-back-1"></div>
           <div class="stack-back-2"></div>
           <div class="rfid-front-card">
-            <div class="card-top-row"><span>${latest.prodi}</span><div class="card-chip"></div></div>
+            <div class="card-top-row"><span>${escapeHtml(latest.prodi)}</span><div class="card-chip"></div></div>
             <div class="card-bottom-row">
               <div>
-                <div class="card-name">${latest.nama}</div>
-                <div class="card-nim">${latest.nim} | ${latest.jamAsli || latest.jam} WIB</div>
+                <div class="card-name">${escapeHtml(latest.nama)}</div>
+                <div class="card-nim">${escapeHtml(latest.nim)} | ${escapeHtml(latest.jamAsli || latest.jam)} WIB</div>
               </div>
-              <span class="status-chip ${isLate ? 'late' : ''}">${latest.status}</span>
+              <span class="status-chip ${isLate ? 'late' : ''}">${escapeHtml(latest.status)}</span>
             </div>
           </div>`;
       }
@@ -3633,13 +3667,13 @@
         return `
           <div class="recent-item">
             <div class="recent-left">
-              <div class="recent-ava">${initials}</div>
+              <div class="recent-ava">${escapeHtml(initials)}</div>
               <div class="recent-info">
-                <strong>${r.nama}</strong>
-                <span>${waktuRingkas}</span>
+                <strong>${escapeHtml(r.nama)}</strong>
+                <span>${escapeHtml(waktuRingkas)}</span>
               </div>
             </div>
-            <span class="recent-time ${isLate ? 'late' : ''}">${r.status}</span>
+            <span class="recent-time ${isLate ? 'late' : ''}">${escapeHtml(r.status)}</span>
           </div>`;
       }).join('');
     }
@@ -3655,13 +3689,13 @@
         return `
           <tr>
             <td>${idx + 1}</td>
-            <td><strong>${item.nama}</strong></td>
-            <td><span class="uid-tag">${item.nim}</span></td>
-            <td>${item.angkatan}</td>
-            <td>${item.prodi}</td>
-            <td>${item.jk}</td>
-            <td>${item.jamAsli || item.jam}</td>
-            <td><span class="pill ${isLate ? 'pill-terlambat' : 'pill-hadir'}">${item.status}</span></td>
+            <td><strong>${escapeHtml(item.nama)}</strong></td>
+            <td><span class="uid-tag">${escapeHtml(item.nim)}</span></td>
+            <td>${escapeHtml(item.angkatan)}</td>
+            <td>${escapeHtml(item.prodi)}</td>
+            <td>${escapeHtml(item.jk)}</td>
+            <td>${escapeHtml(item.jamAsli || item.jam)}</td>
+            <td><span class="pill ${isLate ? 'pill-terlambat' : 'pill-hadir'}">${escapeHtml(item.status)}</span></td>
             <td><button class="btn-del" onclick="deleteRecord(${realIndex}, this)">🔒 Hapus</button></td>
           </tr>
         `;
@@ -3692,7 +3726,7 @@
           showFeedback(`"${target.nama}" berhasil dihapus!`, 'success');
           setBotSpeech(`Data ${target.nama} sudah terhapus.`);
           isBusy = false;
-          await loadData();
+          await loadData(true);
         } else {
           throw new Error(result.message || 'Gagal menghapus');
         }
@@ -3745,7 +3779,7 @@
           r.nim.toLowerCase().includes(q) ||
           r.angkatan.toLowerCase().includes(q) ||
           r.prodi.toLowerCase().includes(q);
-        const matchD = !d || (r.tanggalAsli || r.tanggal) === d;
+        const matchD = !d || normalizeDateKey(r.tanggalAsli || r.tanggal) === d;
         const matchS = statusFilter === 'all' || r.status === statusFilter;
         return matchQ && matchD && matchS;
       });
@@ -3758,10 +3792,14 @@
       updateBotMood(filtered);
     }
 
-    async function loadData() {
-      if (isBusy) return;
+    async function loadData(force = false) {
+      if ((isBusy && !force) || isFetching) return;
+      isFetching = true;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 8000);
+
       try {
-        const res = await fetch(API_URL);
+        const res = await fetch(API_URL, { signal: controller.signal });
         if (!res.ok) throw new Error('Network error');
         const json = await res.json();
 
@@ -3817,6 +3855,9 @@
       } catch (e) {
         statusText.textContent = '● OFFLINE';
         statusText.classList.add('offline');
+      } finally {
+        clearTimeout(timeoutId);
+        isFetching = false;
       }
     }
 
@@ -3932,14 +3973,14 @@
       const rowsHtml = data.map((r, i) => `
         <tr>
           <td style="text-align:center;">${i + 1}</td>
-          <td>${r.nama}</td>
-          <td>${r.nim}</td>
-          <td style="text-align:center;">${r.angkatan}</td>
-          <td>${r.prodi}</td>
-          <td>${r.jk}</td>
-          <td>${formatTanggalExport(r.tanggalAsli || r.tanggal)}</td>
-          <td style="text-align:center;">${r.jamAsli || r.jam}</td>
-          <td style="text-align:center;">${r.status}</td>
+          <td>${escapeHtml(r.nama)}</td>
+          <td>${escapeHtml(r.nim)}</td>
+          <td style="text-align:center;">${escapeHtml(r.angkatan)}</td>
+          <td>${escapeHtml(r.prodi)}</td>
+          <td>${escapeHtml(r.jk)}</td>
+          <td>${escapeHtml(formatTanggalExport(r.tanggalAsli || r.tanggal))}</td>
+          <td style="text-align:center;">${escapeHtml(r.jamAsli || r.jam)}</td>
+          <td style="text-align:center;">${escapeHtml(r.status)}</td>
         </tr>
       `).join('');
 
@@ -3962,7 +4003,7 @@
         </head>
         <body>
           <h1>Laporan Absensi</h1>
-          <p class="meta">Dicetak: ${tglCetak} WIB | Total: ${data.length} data</p>
+          <p class="meta">Dicetak: ${escapeHtml(tglCetak)} WIB | Total: ${data.length} data</p>
           <table>
             <thead>
               <tr>
